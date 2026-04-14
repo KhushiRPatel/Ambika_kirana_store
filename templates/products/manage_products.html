@@ -1,0 +1,159 @@
+{% extends 'products/base.html' %}
+{% block title %}Manage Products - Ambika Kirana Store{% endblock %}
+{% block cat_nav %}{% endblock %}
+{% block extra_css %}
+<style>
+.mgmt-grid{display:grid;grid-template-columns:280px 1fr;gap:1.5rem;align-items:start;}
+.mgmt-sidebar{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden;}
+.mgmt-sidebar-head{background:#1a1a2e;color:#fff;padding:1rem 1.2rem;font-weight:900;font-size:.92rem;}
+.quick-action{display:block;padding:1rem 1.2rem;color:#333;text-decoration:none;font-weight:700;font-size:.88rem;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;gap:.7rem;transition:all .2s;}
+.quick-action:hover{background:#e8f5e9;color:#1a6b3a;}
+.quick-action i{width:20px;text-align:center;color:#1a6b3a;}
+.section-card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden;margin-bottom:1.2rem;}
+.section-head{padding:1rem 1.5rem;border-bottom:2px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;}
+.section-head h2{font-size:1rem;font-weight:900;color:#1a1a2e;display:flex;align-items:center;gap:.5rem;}
+table{width:100%;border-collapse:collapse;}
+th{background:#f8f9fa;padding:.8rem 1rem;text-align:left;font-size:.8rem;font-weight:800;color:#888;text-transform:uppercase;letter-spacing:.5px;}
+td{padding:.9rem 1rem;border-bottom:1px solid #f5f5f5;font-size:.88rem;color:#333;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafafa;}
+.prod-thumb{width:45px;height:45px;border-radius:8px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:1.4rem;}
+.prod-thumb img{width:100%;height:100%;object-fit:cover;}
+.tbl-actions{display:flex;gap:.4rem;}
+.tbl-actions a{padding:.35rem .75rem;font-size:.78rem;border-radius:6px;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:.3rem;}
+.tbl-edit{background:#e8f5e9;color:#1a6b3a;}
+.tbl-edit:hover{background:#1a6b3a;color:#fff;}
+.tbl-del{background:#f8d7da;color:#c0392b;}
+.tbl-del:hover{background:#c0392b;color:#fff;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-boxes"></i> Manage <span>Products</span></h1>
+  <a href="{% url 'owner_dashboard' %}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Dashboard</a>
+</div>
+<div class="mgmt-grid">
+  <div class="mgmt-sidebar">
+    <div class="mgmt-sidebar-head"><i class="fas fa-bolt"></i> Quick Actions</div>
+    <a href="{% url 'add_product' %}" class="quick-action"><i class="fas fa-plus"></i> Add New Product</a>
+    <a href="{% url 'add_category' %}" class="quick-action"><i class="fas fa-tag"></i> Add Category</a>
+    <a href="{% url 'quick_setup_catalog' %}" class="quick-action" onclick="return confirm('Add demo grocery categories and products now?')"><i class="fas fa-magic"></i> Quick Grocery Setup</a>
+    <a href="{% url 'owner_orders' %}" class="quick-action"><i class="fas fa-receipt"></i> View Orders</a>
+    <a href="{% url 'owner_dashboard' %}" class="quick-action"><i class="fas fa-chart-bar"></i> Dashboard</a>
+    <a href="{% url 'all_products' %}" class="quick-action"><i class="fas fa-store"></i> View Store</a>
+  </div>
+  <div>
+    <div class="section-card">
+      <div class="section-head">
+        <h2><i class="fas fa-tags"></i> Categories ({% if categories_page_obj %}{{ categories_page_obj.paginator.count }}{% else %}{{ categories|length }}{% endif %})</h2>
+        <a href="{% url 'add_category' %}" class="btn btn-sm"><i class="fas fa-plus"></i> Add</a>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>Image</th><th>Name</th><th>Products</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for cat in categories %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td><div class="prod-thumb">{% if cat.image %}<img src="{{ cat.image.url }}" alt="{{ cat.name }}">{% else %}<i class="fas fa-tags" style="color:#8aa;"></i>{% endif %}</div></td>
+            <td><strong>{{ cat.name }}</strong>{% if cat.description %}<div style="font-size:.78rem;color:#aaa;">{{ cat.description|truncatechars:50 }}</div>{% endif %}</td>
+            <td><span class="badge badge-green">{{ cat.products.count }}</span></td>
+            <td><div class="tbl-actions"><a href="{% url 'products_by_category' cat.id %}" class="tbl-edit"><i class="fas fa-eye"></i> View</a><a href="{% url 'edit_category' cat.id %}" class="tbl-edit"><i class="fas fa-edit"></i> Edit</a></div></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align:center;color:#aaa;padding:2rem;">No categories. <a href="{% url 'add_category' %}" style="color:#1a6b3a;">Add one now</a></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if categories_page_obj and categories_page_obj.paginator.num_pages > 1 %}
+      <div class="pagination-wrap" style="padding:1rem;">
+        {% if categories_page_obj.has_previous %}
+        <a class="pagination-link nav" href="?cat_page={{ categories_page_obj.previous_page_number }}{% if products_page_obj %}&prod_page={{ products_page_obj.number }}{% endif %}">&lsaquo;</a>
+        {% else %}
+        <span class="pagination-link nav disabled">&lsaquo;</span>
+        {% endif %}
+        {% if categories_page_obj.number > 2 %}
+        <a class="pagination-link" href="?cat_page=1{% if products_page_obj %}&prod_page={{ products_page_obj.number }}{% endif %}">1</a>
+        {% endif %}
+        {% if categories_page_obj.number > 3 %}<span class="pagination-dots">...</span>{% endif %}
+        {% for page_num in categories_page_obj.paginator.page_range %}
+          {% if page_num >= categories_page_obj.number|add:'-1' and page_num <= categories_page_obj.number|add:'1' %}
+            {% if page_num == categories_page_obj.number %}
+              <span class="pagination-link active">{{ page_num }}</span>
+            {% else %}
+              <a class="pagination-link" href="?cat_page={{ page_num }}{% if products_page_obj %}&prod_page={{ products_page_obj.number }}{% endif %}">{{ page_num }}</a>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+        {% if categories_page_obj.number < categories_page_obj.paginator.num_pages|add:'-2' %}<span class="pagination-dots">...</span>{% endif %}
+        {% if categories_page_obj.number < categories_page_obj.paginator.num_pages|add:'-1' %}
+        <a class="pagination-link" href="?cat_page={{ categories_page_obj.paginator.num_pages }}{% if products_page_obj %}&prod_page={{ products_page_obj.number }}{% endif %}">{{ categories_page_obj.paginator.num_pages }}</a>
+        {% endif %}
+        {% if categories_page_obj.has_next %}
+        <a class="pagination-link nav" href="?cat_page={{ categories_page_obj.next_page_number }}{% if products_page_obj %}&prod_page={{ products_page_obj.number }}{% endif %}">&rsaquo;</a>
+        {% else %}
+        <span class="pagination-link nav disabled">&rsaquo;</span>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="section-card">
+      <div class="section-head">
+        <h2><i class="fas fa-box"></i> Products ({% if products_page_obj %}{{ products_page_obj.paginator.count }}{% else %}{{ products|length }}{% endif %})</h2>
+        <a href="{% url 'add_product' %}" class="btn btn-sm"><i class="fas fa-plus"></i> Add</a>
+      </div>
+      <table>
+        <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for product in products %}
+          <tr>
+            <td><div class="prod-thumb">{% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% else %}&#128722;{% endif %}</div></td>
+            <td><strong>{{ product.name }}</strong><div style="font-size:.78rem;color:#aaa;">{{ product.unit }}</div></td>
+            <td>{{ product.category.name }}</td>
+            <td><strong>&#8377;{{ product.price }}</strong></td>
+            <td>{% if product.stock < 10 %}<span class="badge badge-red">{{ product.stock }}</span>{% else %}<span class="badge badge-green">{{ product.stock }}</span>{% endif %}</td>
+            <td>{% if product.is_available %}<span class="badge badge-green">Active</span>{% else %}<span class="badge badge-grey">Hidden</span>{% endif %}</td>
+            <td><div class="tbl-actions">
+              <a href="{% url 'edit_product' product.id %}" class="tbl-edit"><i class="fas fa-edit"></i> Edit</a>
+              <a href="{% url 'delete_product' product.id %}" class="tbl-del" onclick="return confirm('Delete {{ product.name }}?')"><i class="fas fa-trash"></i></a>
+            </div></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" style="text-align:center;color:#aaa;padding:2rem;">No products. <a href="{% url 'add_product' %}" style="color:#1a6b3a;">Add one now</a></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if products_page_obj and products_page_obj.paginator.num_pages > 1 %}
+      <div class="pagination-wrap" style="padding:1rem;">
+        {% if products_page_obj.has_previous %}
+        <a class="pagination-link nav" href="?prod_page={{ products_page_obj.previous_page_number }}{% if categories_page_obj %}&cat_page={{ categories_page_obj.number }}{% endif %}">&lsaquo;</a>
+        {% else %}
+        <span class="pagination-link nav disabled">&lsaquo;</span>
+        {% endif %}
+        {% if products_page_obj.number > 2 %}
+        <a class="pagination-link" href="?prod_page=1{% if categories_page_obj %}&cat_page={{ categories_page_obj.number }}{% endif %}">1</a>
+        {% endif %}
+        {% if products_page_obj.number > 3 %}<span class="pagination-dots">...</span>{% endif %}
+        {% for page_num in products_page_obj.paginator.page_range %}
+          {% if page_num >= products_page_obj.number|add:'-1' and page_num <= products_page_obj.number|add:'1' %}
+            {% if page_num == products_page_obj.number %}
+              <span class="pagination-link active">{{ page_num }}</span>
+            {% else %}
+              <a class="pagination-link" href="?prod_page={{ page_num }}{% if categories_page_obj %}&cat_page={{ categories_page_obj.number }}{% endif %}">{{ page_num }}</a>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+        {% if products_page_obj.number < products_page_obj.paginator.num_pages|add:'-2' %}<span class="pagination-dots">...</span>{% endif %}
+        {% if products_page_obj.number < products_page_obj.paginator.num_pages|add:'-1' %}
+        <a class="pagination-link" href="?prod_page={{ products_page_obj.paginator.num_pages }}{% if categories_page_obj %}&cat_page={{ categories_page_obj.number }}{% endif %}">{{ products_page_obj.paginator.num_pages }}</a>
+        {% endif %}
+        {% if products_page_obj.has_next %}
+        <a class="pagination-link nav" href="?prod_page={{ products_page_obj.next_page_number }}{% if categories_page_obj %}&cat_page={{ categories_page_obj.number }}{% endif %}">&rsaquo;</a>
+        {% else %}
+        <span class="pagination-link nav disabled">&rsaquo;</span>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

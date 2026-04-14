@@ -1,0 +1,35 @@
+{% extends 'products/base.html' %}
+{% block title %}My Profile - Ambika Kirana Store{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-user-circle"></i> My <span>Profile</span></h1>
+  <a href="{% url 'home' %}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back to Home</a>
+</div>
+<div style="max-width:760px;margin:0 auto;background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:1.8rem;">
+  <form method="POST">
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div>
+        <label for="first_name" style="display:block;font-size:.85rem;font-weight:800;color:#333;margin-bottom:.35rem;">First Name</label>
+        <input id="first_name" type="text" name="first_name" value="{{ request.user.first_name }}" style="width:100%;padding:.75rem 1rem;border:2px solid #e0e0e0;border-radius:8px;">
+      </div>
+      <div>
+        <label for="last_name" style="display:block;font-size:.85rem;font-weight:800;color:#333;margin-bottom:.35rem;">Last Name</label>
+        <input id="last_name" type="text" name="last_name" value="{{ request.user.last_name }}" style="width:100%;padding:.75rem 1rem;border:2px solid #e0e0e0;border-radius:8px;">
+      </div>
+    </div>
+    <div style="margin-top:1rem;">
+      <label for="username" style="display:block;font-size:.85rem;font-weight:800;color:#333;margin-bottom:.35rem;">Username</label>
+      <input id="username" type="text" value="{{ request.user.username }}" readonly style="width:100%;padding:.75rem 1rem;border:2px solid #eef0f2;background:#f8f9fa;border-radius:8px;color:#777;">
+    </div>
+    <div style="margin-top:1rem;">
+      <label for="email" style="display:block;font-size:.85rem;font-weight:800;color:#333;margin-bottom:.35rem;">Email</label>
+      <input id="email" type="email" name="email" value="{{ request.user.email }}" style="width:100%;padding:.75rem 1rem;border:2px solid #e0e0e0;border-radius:8px;">
+    </div>
+    <div style="display:flex;gap:.8rem;justify-content:flex-end;margin-top:1.4rem;">
+      <a href="{% url 'order_history' %}" class="btn btn-outline"><i class="fas fa-receipt"></i> My Orders</a>
+      <button type="submit" class="btn"><i class="fas fa-save"></i> Update Profile</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

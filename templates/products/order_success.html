@@ -1,0 +1,78 @@
+{% extends 'products/base.html' %}
+{% block title %}Order Confirmed - Ambika Kirana Store{% endblock %}
+{% block cat_nav %}{% endblock %}
+{% block extra_css %}
+<style>
+.success-wrap{max-width:700px;margin:0 auto;text-align:center;}
+.success-icon{width:90px;height:90px;background:linear-gradient(135deg,#1a6b3a,#27ae60);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;animation:pop .5s ease;}
+@keyframes pop{0%{transform:scale(0)}80%{transform:scale(1.1)}100%{transform:scale(1)}}
+.success-icon i{font-size:2.5rem;color:#fff;}
+.success-heading{font-size:2rem;font-weight:900;color:#1a1a2e;margin-bottom:.5rem;}
+.success-sub{color:#666;margin-bottom:2rem;font-size:1rem;}
+.order-card{background:#fff;border-radius:14px;box-shadow:0 2px 15px rgba(0,0,0,.07);padding:2rem;text-align:left;margin-bottom:1.5rem;}
+.order-card h3{font-size:1rem;font-weight:800;color:#1a6b3a;text-transform:uppercase;letter-spacing:.5px;margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.info-item label{font-size:.78rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:.25rem;}
+.info-item span{font-size:.95rem;font-weight:700;color:#1a1a2e;}
+.item-row{display:flex;justify-content:space-between;align-items:center;padding:.7rem 0;border-bottom:1px solid #f0f0f0;font-size:.9rem;}
+.item-row:last-child{border-bottom:none;}
+.item-name{font-weight:700;color:#1a1a2e;}
+.item-qty{color:#888;font-size:.85rem;}
+.item-price{font-weight:800;color:#1a6b3a;}
+.total-row{display:flex;justify-content:space-between;font-size:1.1rem;font-weight:900;color:#1a1a2e;border-top:2px solid #e0e0e0;padding-top:1rem;margin-top:.5rem;}
+.steps{display:flex;justify-content:space-between;gap:.5rem;margin-top:.5rem;}
+.step{flex:1;text-align:center;padding:.8rem .5rem;background:#f4f8f4;border-radius:10px;font-size:.78rem;font-weight:700;color:#1a6b3a;display:flex;flex-direction:column;align-items:center;gap:.4rem;}
+.step i{font-size:1.2rem;}
+.cta-row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem;}
+@media(max-width:600px){.info-grid{grid-template-columns:1fr;}.steps{flex-wrap:wrap;}.step{min-width:40%;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="success-wrap">
+  <div class="success-icon"><i class="fas fa-check"></i></div>
+  <h1 class="success-heading">Order Placed!</h1>
+  <p class="success-sub">Thank you for shopping at Ambika Kirana Store. Your order <strong>#{{ order.id }}</strong> has been confirmed.</p>
+
+  <div class="order-card">
+    <h3><i class="fas fa-info-circle"></i> Order Details</h3>
+    <div class="info-grid">
+      <div class="info-item"><label>Order ID</label><span>#{{ order.id }}</span></div>
+      <div class="info-item"><label>Status</label><span>{{ order.get_status_display }}</span></div>
+      <div class="info-item"><label>Payment</label><span>{{ order.get_payment_method_display }}{% if order.payment_status == 'completed' %} &nbsp;<span class="badge badge-green">Paid</span>{% else %} &nbsp;<span class="badge badge-yellow">Pay on Delivery</span>{% endif %}</span></div>
+      <div class="info-item"><label>Date</label><span>{{ order.created_at|date:"d M Y, g:i A" }}</span></div>
+      <div class="info-item"><label>Deliver to</label><span>{{ order.shipping_address }}, {{ order.shipping_city }}</span></div>
+      <div class="info-item"><label>Phone</label><span>{{ order.phone_number }}</span></div>
+    </div>
+  </div>
+
+  <div class="order-card">
+    <h3><i class="fas fa-shopping-basket"></i> Items Ordered</h3>
+    {% for item in order.items.all %}
+    <div class="item-row">
+      <div>
+        <div class="item-name">{{ item.product.name }}</div>
+        <div class="item-qty">Qty: {{ item.quantity }}</div>
+      </div>
+      <div class="item-price">&#8377;{{ item.price|floatformat:2 }}</div>
+    </div>
+    {% endfor %}
+    <div class="total-row"><span>Total Paid</span><span>&#8377;{{ order.total_price|floatformat:2 }}</span></div>
+  </div>
+
+  <div class="order-card">
+    <h3><i class="fas fa-truck"></i> What Happens Next</h3>
+    <div class="steps">
+      <div class="step"><i class="fas fa-check-circle" style="color:#27ae60;"></i>Order Confirmed</div>
+      <div class="step"><i class="fas fa-box"></i>Being Packed</div>
+      <div class="step"><i class="fas fa-motorcycle"></i>Out for Delivery</div>
+      <div class="step"><i class="fas fa-home"></i>Delivered</div>
+    </div>
+    <p style="font-size:.85rem;color:#888;text-align:center;margin-top:1rem;">Estimated delivery: <strong>Within 2-4 hours</strong> or as scheduled.</p>
+  </div>
+
+  <div class="cta-row">
+    <a href="{% url 'order_history' %}" class="btn btn-outline"><i class="fas fa-receipt"></i> My Orders</a>
+    <a href="{% url 'all_products' %}" class="btn"><i class="fas fa-shopping-basket"></i> Continue Shopping</a>
+  </div>
+</div>
+{% endblock %}

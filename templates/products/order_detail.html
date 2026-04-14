@@ -1,0 +1,113 @@
+{% extends 'products/base.html' %}
+{% block title %}Order #{{ order.id }} - Ambika Kirana Store{% endblock %}
+{% block cat_nav %}{% endblock %}
+{% block extra_css %}
+<style>
+.od-layout{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;align-items:start;}
+.od-box{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:1.5rem;margin-bottom:1.2rem;}
+.od-box h2{font-size:1.05rem;font-weight:900;color:#1a1a2e;margin-bottom:1rem;padding-bottom:.7rem;border-bottom:2px solid #f0f0f0;display:flex;align-items:center;gap:.5rem;}
+.od-item{display:flex;align-items:center;gap:1rem;padding:.8rem 0;border-bottom:1px solid #f5f5f5;}
+.od-item:last-child{border-bottom:none;}
+.od-img{width:60px;height:60px;border-radius:8px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);display:flex;align-items:center;justify-content:center;font-size:1.8rem;overflow:hidden;flex-shrink:0;}
+.od-img img{width:100%;height:100%;object-fit:cover;border-radius:8px;}
+.od-name{font-weight:800;color:#1a1a2e;font-size:.92rem;}
+.od-qty{font-size:.8rem;color:#888;}
+.od-sub{font-weight:900;color:#1a6b3a;margin-left:auto;}
+.info-row{display:flex;justify-content:space-between;padding:.55rem 0;border-bottom:1px solid #f5f5f5;font-size:.88rem;}
+.info-row:last-child{border-bottom:none;}
+.info-label{font-weight:800;color:#555;}
+.info-val{color:#333;text-align:right;}
+.status-track{display:flex;flex-direction:column;gap:.5rem;margin-top:.5rem;}
+.track-step{display:flex;align-items:center;gap:.8rem;padding:.5rem 0;}
+.track-dot{width:14px;height:14px;border-radius:50%;border:2px solid #ddd;background:#fff;flex-shrink:0;}
+.track-dot.done{background:#1a6b3a;border-color:#1a6b3a;}
+.track-dot.current{background:#f39c12;border-color:#f39c12;box-shadow:0 0 0 4px rgba(243,156,18,.2);}
+.track-dot.rejected{background:#e74c3c;border-color:#e74c3c;}
+.track-label{font-size:.85rem;font-weight:700;color:#aaa;}
+.track-label.done{color:#1a6b3a;}
+.track-label.current{color:#f39c12;}
+.track-label.rejected{color:#e74c3c;}
+.od-total{display:flex;justify-content:space-between;padding:.8rem 0;font-size:1.1rem;font-weight:900;color:#1a1a2e;border-top:2px solid #f0f0f0;margin-top:.5rem;}
+@media(max-width:768px){.od-layout{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-box"></i> Order <span>#{{ order.id }}</span></h1>
+  <nav style="font-size:.85rem;color:#888;">
+    <a href="{% url 'home' %}" style="color:#1a6b3a;text-decoration:none;">Home</a> &rsaquo;
+    <a href="{% url 'order_history' %}" style="color:#1a6b3a;text-decoration:none;">My Orders</a> &rsaquo;
+    <span>Order #{{ order.id }}</span>
+  </nav>
+</div>
+<div class="od-layout">
+  <div>
+    <div class="od-box">
+      <h2><i class="fas fa-list"></i> Order Items</h2>
+      {% for item in order.items.all %}
+      <div class="od-item">
+        <div class="od-img">{% if item.product.image %}<img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">{% else %}&#128722;{% endif %}</div>
+        <div>
+          <div class="od-name">{{ item.product.name }}</div>
+          <div class="od-qty">&#8377;{{ item.price }} / {{ item.product.unit }} &times; {{ item.quantity }}</div>
+        </div>
+        <div class="od-sub">&#8377;{{ item.get_subtotal }}</div>
+      </div>
+      {% endfor %}
+      <div class="od-total"><span>Total</span><span>&#8377;{{ order.total_price }}</span></div>
+    </div>
+    {% if order.owner_note %}
+    <div class="od-box" style="border-left:4px solid #e67e22;">
+      <h2><i class="fas fa-comment-alt"></i> Note from Store</h2>
+      <p style="color:#555;font-size:.92rem;">{{ order.owner_note }}</p>
+    </div>
+    {% endif %}
+    {% if order.status in 'pending,approved' %}
+    <div class="od-box">
+      <h2><i class="fas fa-times-circle"></i> Cancel Order</h2>
+      <p style="color:#888;font-size:.88rem;margin-bottom:1rem;">You can cancel this order before it starts processing.</p>
+      <form method="POST" action="{% url 'order_detail' order.id %}" onsubmit="return confirm('Are you sure you want to cancel Order #{{ order.id }}?')">
+        {% csrf_token %}<input type="hidden" name="action" value="cancel">
+        <button type="submit" class="btn btn-red"><i class="fas fa-times"></i> Cancel Order</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  <div>
+    <div class="od-box">
+      <h2><i class="fas fa-info-circle"></i> Order Info</h2>
+      <div class="info-row"><span class="info-label">Order Date</span><span class="info-val">{{ order.created_at|date:"d M Y" }}</span></div>
+      <div class="info-row"><span class="info-label">Status</span><span class="info-val">
+        {% if order.status == 'pending' %}<span class="badge badge-yellow">Pending</span>
+        {% elif order.status == 'approved' %}<span class="badge badge-blue">Approved</span>
+        {% elif order.status == 'processing' %}<span class="badge badge-purple">Processing</span>
+        {% elif order.status == 'packed' %}<span class="badge" style="background:#d0f0ea;color:#16a085;">Packed</span>
+        {% elif order.status == 'out_for_delivery' %}<span class="badge badge-orange">Out for Delivery</span>
+        {% elif order.status == 'delivered' %}<span class="badge badge-green">Delivered</span>
+        {% elif order.status == 'cancelled' %}<span class="badge badge-red">Cancelled</span>
+        {% elif order.status == 'rejected' %}<span class="badge badge-red">Rejected</span>
+        {% else %}<span class="badge badge-grey">{{ order.status }}</span>{% endif %}
+      </span></div>
+      <div class="info-row"><span class="info-label">Payment</span><span class="info-val">{% if order.payment_method %}{{ order.get_payment_method_display }}{% else %}N/A{% endif %}</span></div>
+      <div class="info-row"><span class="info-label">Pay Status</span><span class="info-val">{{ order.payment_status|capfirst }}</span></div>
+      {% if order.shipping_address %}<div class="info-row"><span class="info-label">Address</span><span class="info-val">{{ order.shipping_address }}, {{ order.shipping_city }}</span></div>{% endif %}
+      {% if order.phone_number %}<div class="info-row"><span class="info-label">Phone</span><span class="info-val">{{ order.phone_number }}</span></div>{% endif %}
+    </div>
+    <div class="od-box">
+      <h2><i class="fas fa-truck"></i> Order Tracking</h2>
+      <div class="status-track">
+        {% with s=order.status %}
+        <div class="track-step"><div class="track-dot {% if s == 'pending' %}current{% elif s not in 'cancelled,rejected' %}done{% endif %}"></div><span class="track-label {% if s == 'pending' %}current{% elif s not in 'cancelled,rejected' %}done{% endif %}">Order Placed</span></div>
+        <div class="track-step"><div class="track-dot {% if s == 'approved' %}current{% elif s in 'processing,packed,out_for_delivery,delivered' %}done{% endif %}"></div><span class="track-label {% if s == 'approved' %}current{% elif s in 'processing,packed,out_for_delivery,delivered' %}done{% endif %}">Approved</span></div>
+        <div class="track-step"><div class="track-dot {% if s == 'processing' %}current{% elif s in 'packed,out_for_delivery,delivered' %}done{% endif %}"></div><span class="track-label {% if s == 'processing' %}current{% elif s in 'packed,out_for_delivery,delivered' %}done{% endif %}">Processing</span></div>
+        <div class="track-step"><div class="track-dot {% if s == 'packed' %}current{% elif s in 'out_for_delivery,delivered' %}done{% endif %}"></div><span class="track-label {% if s == 'packed' %}current{% elif s in 'out_for_delivery,delivered' %}done{% endif %}">Packed</span></div>
+        <div class="track-step"><div class="track-dot {% if s == 'out_for_delivery' %}current{% elif s == 'delivered' %}done{% endif %}"></div><span class="track-label {% if s == 'out_for_delivery' %}current{% elif s == 'delivered' %}done{% endif %}">Out for Delivery</span></div>
+        <div class="track-step"><div class="track-dot {% if s == 'delivered' %}done{% endif %}"></div><span class="track-label {% if s == 'delivered' %}done{% endif %}">Delivered</span></div>
+        {% if s == 'cancelled' or s == 'rejected' %}<div class="track-step"><div class="track-dot rejected"></div><span class="track-label rejected">{{ s|capfirst }}</span></div>{% endif %}
+        {% endwith %}
+      </div>
+    </div>
+    <a href="{% url 'order_history' %}" class="btn btn-outline" style="width:100%;justify-content:center;"><i class="fas fa-arrow-left"></i> All Orders</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'products/base.html' %}
+{% block title %}Edit {{ product.name }} - Ambika Kirana Store{% endblock %}
+{% block cat_nav %}{% endblock %}
+{% block extra_css %}
+<style>
+.form-wrap{max-width:700px;background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:2rem;}
+.form-group{margin-bottom:1.2rem;}
+.form-group label{display:block;font-size:.85rem;font-weight:800;color:#333;margin-bottom:.4rem;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:.75rem 1rem;border:2px solid #e0e0e0;border-radius:8px;font-family:inherit;font-size:.92rem;outline:none;transition:border-color .2s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#1a6b3a;box-shadow:0 0 0 3px rgba(26,107,58,.08);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.price-wrap{position:relative;}
+.price-wrap span{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:#1a6b3a;font-weight:800;font-size:1rem;}
+.price-wrap input{padding-left:2.2rem;}
+.cur-img{display:flex;align-items:center;gap:1rem;margin-top:.5rem;}
+.cur-img img{width:80px;height:80px;border-radius:8px;object-fit:cover;border:2px solid #e0e0e0;}
+.form-actions{display:flex;gap:1rem;margin-top:1.5rem;}
+@media(max-width:600px){.form-row{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-edit"></i> Edit <span>{{ product.name }}</span></h1>
+  <nav style="font-size:.85rem;color:#888;"><a href="{% url 'owner_dashboard' %}" style="color:#1a6b3a;text-decoration:none;">Dashboard</a> &rsaquo; <a href="{% url 'manage_products' %}" style="color:#1a6b3a;text-decoration:none;">Products</a> &rsaquo; Edit</nav>
+</div>
+<div class="form-wrap">
+  <form method="POST" enctype="multipart/form-data" action="{% url 'edit_product' product.id %}">{% csrf_token %}
+    <div class="form-row">
+      <div class="form-group"><label>Product Name *</label><input type="text" name="name" value="{{ product.name }}" required></div>
+      <div class="form-group"><label>Category *</label>
+        <select name="category" required>
+          {% for cat in categories %}<option value="{{ cat.id }}" {% if cat.id == product.category.id %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Description</label><textarea name="description" rows="3">{{ product.description }}</textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>Price (&#8377;) *</label><div class="price-wrap"><span>&#8377;</span><input type="number" name="price" step="0.01" min="0" value="{{ product.price }}" required></div></div>
+      <div class="form-group"><label>Unit</label>
+        <select name="unit">
+          {% for u in "kg,g,litre,piece,dozen,pack,unit"|make_list %}{% endfor %}
+          <option value="kg" {% if product.unit == 'kg' %}selected{% endif %}>Per kg</option>
+          <option value="g" {% if product.unit == 'g' %}selected{% endif %}>Per 100g</option>
+          <option value="litre" {% if product.unit == 'litre' %}selected{% endif %}>Per litre</option>
+          <option value="piece" {% if product.unit == 'piece' %}selected{% endif %}>Per piece</option>
+          <option value="dozen" {% if product.unit == 'dozen' %}selected{% endif %}>Per dozen</option>
+          <option value="pack" {% if product.unit == 'pack' %}selected{% endif %}>Per pack</option>
+          <option value="unit" {% if product.unit == 'unit' %}selected{% endif %}>Per unit</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Stock Quantity</label><input type="number" name="stock" min="0" value="{{ product.stock }}"></div>
+      <div class="form-group"><label>New Image (optional)</label>
+        <input type="file" name="image" accept="image/*">
+        {% if product.image %}<div class="cur-img"><img src="{{ product.image.url }}" alt="{{ product.name }}"><span style="font-size:.82rem;color:#888;">Current image</span></div>{% endif %}
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Or New Image URL</label>
+      <input type="url" name="image_url" placeholder="https://example.com/product-image.jpg">
+    </div>
+    <div class="form-group"><label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;"><input type="checkbox" name="is_available" {% if product.is_available %}checked{% endif %} style="width:auto;margin-right:.4rem;"> Available in store</label></div>
+    <div class="form-actions">
+      <a href="{% url 'manage_products' %}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Cancel</a>
+      <button type="submit" class="btn" style="flex:1;justify-content:center;"><i class="fas fa-save"></i> Save Changes</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

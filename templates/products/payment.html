@@ -1,0 +1,93 @@
+{% extends 'products/base.html' %}
+{% block title %}Payment - Ambika Kirana Store{% endblock %}
+{% block cat_nav %}{% endblock %}
+{% block extra_css %}
+<style>
+.pay-layout{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;align-items:start;}
+.pay-box{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:1.5rem;margin-bottom:1.2rem;}
+.pay-box h2{font-size:1.1rem;font-weight:900;color:#1a1a2e;margin-bottom:1.2rem;padding-bottom:.8rem;border-bottom:2px solid #f0f0f0;display:flex;align-items:center;gap:.5rem;}
+.pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.pay-card{border:2px solid #e0e0e0;border-radius:12px;padding:1.2rem 1rem;cursor:pointer;transition:all .25s;text-align:center;position:relative;}
+.pay-card:hover{border-color:#1a6b3a;background:#f0faf4;}
+.pay-card.active{border-color:#1a6b3a;background:#e8f5e9;}
+.pay-card i{font-size:2rem;display:block;margin-bottom:.5rem;color:#1a6b3a;}
+.pay-card strong{font-size:.92rem;color:#1a1a2e;display:block;margin-bottom:.25rem;}
+.pay-card small{color:#888;font-size:.78rem;}
+input[name=payment_method]{display:none;}
+.card-section,.upi-section{display:none;background:#f9fafb;border-radius:10px;padding:1.2rem;margin-top:1rem;}
+.form-group{margin-bottom:1rem;}
+.form-group label{display:block;font-size:.83rem;font-weight:800;color:#333;margin-bottom:.4rem;}
+.form-group input{width:100%;padding:.7rem 1rem;border:2px solid #e0e0e0;border-radius:8px;font-family:inherit;font-size:.92rem;outline:none;transition:border-color .2s;}
+.form-group input:focus{border-color:#1a6b3a;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.addr-box{background:#f9fafb;border-radius:10px;padding:1rem 1.2rem;margin-bottom:1rem;}
+.addr-box p{font-size:.88rem;color:#555;margin:.2rem 0;}
+.addr-box strong{font-size:.92rem;color:#1a1a2e;}
+.summary-box{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:1.5rem;position:sticky;top:80px;}
+.summary-box h3{font-size:1.1rem;font-weight:900;color:#1a1a2e;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:2px solid #f0f0f0;}
+.s-item{display:flex;justify-content:space-between;font-size:.88rem;padding:.4rem 0;color:#555;}
+.s-total{display:flex;justify-content:space-between;font-size:1.1rem;font-weight:900;color:#1a1a2e;border-top:2px solid #f0f0f0;padding-top:.8rem;margin-top:.5rem;}
+@media(max-width:768px){.pay-layout{grid-template-columns:1fr;}.pay-methods{grid-template-columns:1fr 1fr;}.form-row{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-credit-card"></i> <span>Payment</span></h1>
+  <nav style="font-size:.85rem;color:#888;"><a href="{% url 'home' %}" style="color:#1a6b3a;text-decoration:none;">Home</a> &rsaquo; <a href="{% url 'cart' %}" style="color:#1a6b3a;text-decoration:none;">Cart</a> &rsaquo; <a href="{% url 'checkout' %}" style="color:#1a6b3a;text-decoration:none;">Checkout</a> &rsaquo; Payment</nav>
+</div>
+<div class="pay-layout">
+  <div>
+    <form method="POST" action="{% url 'payment' %}" id="payForm">{% csrf_token %}
+      <div class="pay-box">
+        <h2><i class="fas fa-map-marker-alt"></i> Delivery Address</h2>
+        <div class="addr-box">
+          <p>{{ order.shipping_address }}</p>
+          <p>{{ order.shipping_city }}, {{ order.shipping_state }} - {{ order.shipping_pincode }}</p>
+          <p><strong>Phone:</strong> {{ order.phone_number }}</p>
+        </div>
+        <a href="{% url 'order_detail' order.id %}" style="color:#1a6b3a;font-size:.85rem;font-weight:700;"><i class="fas fa-eye"></i> View Order</a>
+      </div>
+      <div class="pay-box">
+        <h2><i class="fas fa-wallet"></i> Choose Payment Method</h2>
+        <input type="hidden" name="order_id" value="{{ order.id }}">
+        <input type="hidden" id="selected-payment-method" name="payment_method" value="{{ order.payment_method }}">
+        <div class="pay-methods">
+          <label class="pay-card {% if order.payment_method == 'upi' %}active{% endif %}" id="card-upi" onclick="selectMethod('upi')"><input type="radio" value="upi"><i class="fas fa-qrcode"></i><strong>UPI</strong><small>GPay, PhonePe, Paytm</small></label>
+          <label class="pay-card {% if order.payment_method == 'card' %}active{% endif %}" id="card-card" onclick="selectMethod('card')"><input type="radio" value="card"><i class="fas fa-credit-card"></i><strong>Credit / Debit Card</strong><small>Visa, Mastercard, Rupay</small></label>
+          <label class="pay-card {% if order.payment_method == 'wallet' %}active{% endif %}" id="card-wallet" onclick="selectMethod('wallet')"><input type="radio" value="wallet"><i class="fas fa-wallet"></i><strong>Wallet</strong><small>Amazon Pay, Ola Money</small></label>
+        </div>
+        <div class="upi-section" id="upi-sec" style="display:{% if order.payment_method == 'upi' %}block{% else %}none{% endif %};">
+          <div class="form-group"><label>UPI ID</label><input type="text" name="upi_id" placeholder="name@upi"></div>
+        </div>
+        <div class="card-section" id="card-sec" style="display:{% if order.payment_method == 'card' %}block{% else %}none{% endif %};">
+          <div class="form-group"><label>Card Number</label><input type="text" name="card_number" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Expiry</label><input type="text" name="card_expiry" placeholder="MM/YY" maxlength="5"></div>
+            <div class="form-group"><label>CVV</label><input type="password" name="card_cvv" placeholder="***" maxlength="3"></div>
+          </div>
+          <div class="form-group"><label>Cardholder Name</label><input type="text" name="card_name" placeholder="Name on card"></div>
+        </div>
+        <div class="form-group" style="margin-top:1rem;">
+          <label>Transaction Reference</label>
+          <input type="text" name="gateway_transaction_id" placeholder="Enter UPI/Bank reference (optional)">
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;">
+        <a href="{% url 'checkout' %}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+        <button type="submit" class="btn" style="flex:1;justify-content:center;"><i class="fas fa-check-circle"></i> Pay Now</button>
+      </div>
+    </form>
+  </div>
+  <div class="summary-box">
+    <h3><i class="fas fa-receipt"></i> Order Summary</h3>
+    {% for item in order.items.all %}<div class="s-item"><span>{{ item.product.name }} &times; {{ item.quantity }}</span><span>&#8377;{{ item.get_subtotal }}</span></div>{% endfor %}
+    <div class="s-item"><span>Payment Status</span><span>{{ order.payment_status|capfirst }}</span></div>
+    <div class="s-total"><span>Total</span><span>&#8377;{{ order.total_price }}</span></div>
+    <div style="margin-top:1rem;padding:.8rem;background:#e8f5e9;border-radius:8px;font-size:.82rem;color:#1a6b3a;"><i class="fas fa-shield-alt"></i> 100% Secure &amp; Encrypted Payment</div>
+  </div>
+</div>
+<script>
+function selectMethod(m){['upi','card','wallet'].forEach(x=>{const el=document.getElementById('card-'+x); if(el){el.classList.remove('active');}});document.getElementById('card-'+m).classList.add('active');document.getElementById('selected-payment-method').value=m;document.getElementById('upi-sec').style.display=m==='upi'?'block':'none';document.getElementById('card-sec').style.display=m==='card'?'block':'none';}
+function fmtCard(el){let v=el.value.replace(/\D/g,'').replace(/(.{4})/g,'$1 ').trim();el.value=v;}
+</script>
+{% endblock %}

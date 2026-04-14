@@ -1,0 +1,96 @@
+{% extends 'products/base.html' %}
+{% block title %}My Cart - Ambika Kirana Store{% endblock %}
+{% block cat_nav %}{% endblock %}
+{% block extra_css %}
+<style>
+.cart-layout{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;align-items:start;}
+.cart-box{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden; transition: all 0.3s;}
+.cart-head{padding:1.2rem 1.5rem;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;}
+.cart-head h2{font-size:1.15rem;font-weight:900;color:var(--dark);}
+.cart-item{display:grid;grid-template-columns:90px 1fr auto;gap:1rem;padding:1.2rem 1.5rem;border-bottom:1px solid #f8f8f8;align-items:center; transition: all 0.3s ease;}
+.cart-item.removing{opacity:0;transform:translateX(-20px);}
+.cart-item:last-child{border-bottom:none;}
+.ci-img{width:80px;height:80px;border-radius:10px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);display:flex;align-items:center;justify-content:center;font-size:2.2rem;overflow:hidden;}
+.ci-img img{width:100%;height:100%;object-fit:cover;border-radius:10px;}
+.ci-name{font-weight:800;color:var(--dark);margin-bottom:.2rem;font-size:.95rem;}
+.ci-price{font-size:.85rem;color:var(--text-light);margin-bottom:.5rem;font-weight: 500;}
+.ci-qty{display:flex;align-items:center;gap:.5rem;}
+.qty-btn{background:#f0f0f0;border:none;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:1rem;font-weight:700;transition:background .2s, color .2s;}
+.qty-btn:hover{background:var(--primary);color:var(--white);}
+.qty-btn:disabled{opacity:0.5;cursor:not-allowed;}
+.qty-num{font-weight:800;font-size:1rem;min-width:20px;text-align:center;}
+.ci-actions{text-align:right;}
+.ci-sub{font-weight:900;color:var(--primary);font-size:1.1rem;margin-bottom:.5rem; transition: color 0.3s;}
+.rm-btn{background:none;border:none;color:var(--danger);cursor:pointer;font-size:.85rem;font-weight:700; transition: color 0.2s;}
+.rm-btn:hover{text-decoration:underline; color:#c0392b;}
+.summary-box{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:1.5rem;position:sticky;top:80px; transition: all 0.3s;}
+.summary-box h3{font-size:1.15rem;font-weight:900;color:var(--dark);margin-bottom:1.2rem;padding-bottom:.8rem;border-bottom:2px solid #f0f0f0;}
+.s-row{display:flex;justify-content:space-between;padding:.6rem 0;font-size:.95rem;color:var(--text-light); font-weight:500;}
+.s-free{color:var(--primary);font-weight:800;}
+.s-row-total{display:flex;justify-content:space-between;padding:.8rem 0;font-size:1.2rem;font-weight:900;color:var(--dark);border-top:2px solid #f0f0f0;margin-top:.5rem;}
+.checkout-btn{width:100%;justify-content:center;margin-top:1rem;font-size:1rem;}
+.cont-btn{width:100%;justify-content:center;margin-top:.6rem;font-size:.9rem;}
+.empty-cart{text-align:center;padding:4rem 2rem;background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.empty-cart i{font-size:4rem;color:#ddd;display:block;margin-bottom:1rem;}
+.empty-cart h2{font-weight:900;color:var(--dark);margin-bottom:.5rem;}
+.empty-cart p{color:var(--text-light);margin-bottom:1.5rem;}
+@media(max-width:768px){.cart-layout{grid-template-columns:1fr;}.cart-item{grid-template-columns:70px 1fr auto;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-shopping-cart"></i> My <span>Cart</span></h1>
+  <nav class="breadcrumb"><a href="{% url 'home' %}">Home</a> &rsaquo; Cart</nav>
+</div>
+<div class="section-note">Items are reserved for a limited time. Complete checkout to lock your order.</div>
+<div id="cart-wrapper">
+  {% if cart.items.all %}
+  <div class="cart-layout">
+    <div class="cart-box">
+      <div class="cart-head"><h2 id="cart-header-title"><i class="fas fa-box"></i> <span id="cart-header-count">{{ cart.get_total_items }}</span> Items</h2><a href="{% url 'all_products' %}" style="font-size:.9rem;color:var(--primary);font-weight:700;text-decoration:none;"><i class="fas fa-plus"></i> Add More</a></div>
+      <div id="cart-items-container">
+        {% for item in cart.items.all %}
+        <div class="cart-item" id="cart-item-{{ item.id }}">
+          <div class="ci-img">{% if item.product.image %}<img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">{% else %}&#128722;{% endif %}</div>
+          <div>
+            <div class="ci-name">{{ item.product.name }}</div>
+            <div class="ci-price">&#8377;{{ item.product.price }} / {{ item.product.unit }}</div>
+            <div class="ci-qty">
+              <form method="POST" action="{% url 'update_cart' item.id %}" class="ajax-update-cart">{% csrf_token %}<input type="hidden" name="action" value="decrease"><button type="submit" class="qty-btn" id="dec-{{ item.id }}">&minus;</button></form>
+              <span class="qty-num" id="qty-{{ item.id }}">{{ item.quantity }}</span>
+              <form method="POST" action="{% url 'update_cart' item.id %}" class="ajax-update-cart">{% csrf_token %}<input type="hidden" name="action" value="increase"><button type="submit" class="qty-btn" id="inc-{{ item.id }}">+</button></form>
+            </div>
+          </div>
+          <div class="ci-actions">
+            <div class="ci-sub" id="subtotal-{{ item.id }}">&#8377;{{ item.get_subtotal|floatformat:2 }}</div>
+            <form method="POST" action="{% url 'update_cart' item.id %}" class="ajax-update-cart">{% csrf_token %}<input type="hidden" name="action" value="remove"><button type="submit" class="rm-btn"><i class="fas fa-trash-alt"></i> Remove</button></form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="summary-box">
+      <h3><i class="fas fa-receipt"></i> Order Summary</h3>
+      <div class="s-row"><span>Subtotal (<span id="summary-items">{{ cart.get_total_items }}</span> items)</span><span id="summary-subtotal">&#8377;{{ cart.get_total_price|floatformat:2 }}</span></div>
+      <div class="s-row"><span>Delivery</span><span class="s-free" id="summary-delivery">{% if cart.get_total_price >= 499 %}FREE{% else %}&#8377;49.00{% endif %}</span></div>
+      <div class="s-row" id="summary-free-delivery-msg" style="font-size:.8rem;color:var(--warning); display:{% if cart.get_total_price < 499 %}flex{% else %}none{% endif %};"><span>Add &#8377;<span id="summary-shortage">{{ 499|add:"-"|add:cart.get_total_price|floatformat:2 }}</span> more for free delivery</span></div>
+      <div class="s-row-total"><span>Total</span><span id="summary-total">&#8377;{% if cart.get_total_price >= 499 %}{{ cart.get_total_price|floatformat:2 }}{% else %}{{ cart.get_total_price|add:"49"|floatformat:2 }}{% endif %}</span></div>
+      <a href="{% url 'checkout' %}" class="btn checkout-btn"><i class="fas fa-lock"></i> Proceed to Checkout</a>
+      <a href="{% url 'all_products' %}" class="btn btn-outline cont-btn"><i class="fas fa-shopping-bag"></i> Continue Shopping</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-cart"><i class="fas fa-shopping-cart"></i><h2>Your cart is empty!</h2><p>Browse grocery essentials and add items to your cart.</p><a href="{% url 'all_products' %}" class="btn"><i class="fas fa-shopping-bag"></i> Start Shopping</a></div>
+  {% endif %}
+</div>
+<div class="trust-grid">
+  <div class="trust-item"><i class="fas fa-lock"></i> Encrypted payment processing</div>
+  <div class="trust-item"><i class="fas fa-truck-moving"></i> Fast local delivery support</div>
+  <div class="trust-item"><i class="fas fa-sync-alt"></i> Easy order updates before dispatch</div>
+</div>
+
+<!-- Template for empty cart -->
+<template id="empty-cart-template">
+  <div class="empty-cart"><i class="fas fa-shopping-cart"></i><h2>Your cart is empty!</h2><p>Browse grocery essentials and add items to your cart.</p><a href="{% url 'all_products' %}" class="btn"><i class="fas fa-shopping-bag"></i> Start Shopping</a></div>
+</template>
+{% endblock %}

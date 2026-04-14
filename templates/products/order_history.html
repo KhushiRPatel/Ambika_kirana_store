@@ -1,0 +1,107 @@
+{% extends 'products/base.html' %}
+{% block title %}My Orders - Ambika Kirana Store{% endblock %}
+{% block cat_nav %}{% endblock %}
+{% block extra_css %}
+<style>
+.order-card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:1.2rem;overflow:hidden;border-left:5px solid #1a6b3a;transition:box-shadow .2s;}
+.order-card:hover{box-shadow:0 5px 20px rgba(0,0,0,.1);}
+.order-card.status-pending{border-left-color:#f39c12;}
+.order-card.status-approved{border-left-color:#2980b9;}
+.order-card.status-processing{border-left-color:#8e44ad;}
+.order-card.status-packed{border-left-color:#16a085;}
+.order-card.status-out_for_delivery{border-left-color:#e67e22;}
+.order-card.status-delivered{border-left-color:#27ae60;}
+.order-card.status-cancelled{border-left-color:#e74c3c;}
+.order-card.status-rejected{border-left-color:#c0392b;}
+.order-header{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 1.5rem;flex-wrap:wrap;gap:.8rem;}
+.order-id{font-weight:900;color:#1a1a2e;font-size:1rem;}
+.order-date{font-size:.82rem;color:#888;}
+.order-items-preview{padding:.3rem 1.5rem .8rem;font-size:.85rem;color:#666;}
+.order-items-preview i{color:#1a6b3a;margin-right:.3rem;}
+.order-footer{padding:.8rem 1.5rem;background:#fafafa;border-top:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;}
+.order-total{font-size:1.1rem;font-weight:900;color:#1a6b3a;}
+.empty-orders{text-align:center;padding:5rem 2rem;background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-receipt"></i> My <span>Orders</span></h1>
+  <div style="display:flex;gap:.6rem;">
+    <a href="{% url 'profile' %}" class="btn btn-outline"><i class="fas fa-user"></i> Profile</a>
+    <a href="{% url 'all_products' %}" class="btn btn-outline"><i class="fas fa-shopping-bag"></i> Continue Shopping</a>
+  </div>
+</div>
+{% if orders %}
+  {% for order in orders %}
+  <div class="order-card status-{{ order.status }}">
+    <div class="order-header">
+      <div>
+        <div class="order-id"><i class="fas fa-box"></i> Order #{{ order.id }}</div>
+        <div class="order-date"><i class="fas fa-calendar-alt"></i> {{ order.created_at|date:"d M Y, h:i A" }}</div>
+      </div>
+      <div>
+        {% if order.status == 'pending' %}<span class="badge badge-yellow">&#9679; Pending</span>
+        {% elif order.status == 'approved' %}<span class="badge badge-blue">&#9679; Approved</span>
+        {% elif order.status == 'processing' %}<span class="badge badge-purple">&#9679; Processing</span>
+        {% elif order.status == 'packed' %}<span class="badge" style="background:#d0f0ea;color:#16a085;">&#9679; Packed</span>
+        {% elif order.status == 'out_for_delivery' %}<span class="badge badge-orange">&#9679; Out for Delivery</span>
+        {% elif order.status == 'delivered' %}<span class="badge badge-green">&#10003; Delivered</span>
+        {% elif order.status == 'cancelled' %}<span class="badge badge-red">&#10006; Cancelled</span>
+        {% elif order.status == 'rejected' %}<span class="badge badge-red">&#10006; Rejected</span>
+        {% else %}<span class="badge badge-grey">{{ order.status }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="order-items-preview">
+      {% for item in order.items.all %}<i class="fas fa-circle" style="font-size:.4rem;vertical-align:middle;"></i> {{ item.product.name }} &times; {{ item.quantity }}{% if not forloop.last %} &nbsp;|&nbsp; {% endif %}{% endfor %}
+    </div>
+    <div class="order-footer">
+      <div class="order-total">&#8377;{{ order.total_price }}</div>
+      <div style="display:flex;gap:.6rem;align-items:center;">
+        {% if order.payment_method %}<span style="font-size:.82rem;color:#888;"><i class="fas fa-credit-card"></i> {{ order.get_payment_method_display }}</span>{% endif %}
+        {% if order.owner_note %}<span style="font-size:.8rem;color:#e67e22;"><i class="fas fa-comment"></i> {{ order.owner_note }}</span>{% endif %}
+        <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-outline"><i class="fas fa-eye"></i> View Details</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  {% if page_obj and page_obj.paginator.num_pages > 1 %}
+  <div class="pagination-wrap">
+    {% if page_obj.has_previous %}
+    <a class="pagination-link nav" href="?page={{ page_obj.previous_page_number }}">&lsaquo;</a>
+    {% else %}
+    <span class="pagination-link nav disabled">&lsaquo;</span>
+    {% endif %}
+    {% if page_obj.number > 2 %}
+    <a class="pagination-link" href="?page=1">1</a>
+    {% endif %}
+    {% if page_obj.number > 3 %}<span class="pagination-dots">...</span>{% endif %}
+    {% for page_num in page_obj.paginator.page_range %}
+      {% if page_num >= page_obj.number|add:'-1' and page_num <= page_obj.number|add:'1' %}
+        {% if page_num == page_obj.number %}
+          <span class="pagination-link active">{{ page_num }}</span>
+        {% else %}
+          <a class="pagination-link" href="?page={{ page_num }}">{{ page_num }}</a>
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.number < page_obj.paginator.num_pages|add:'-2' %}<span class="pagination-dots">...</span>{% endif %}
+    {% if page_obj.number < page_obj.paginator.num_pages|add:'-1' %}
+    <a class="pagination-link" href="?page={{ page_obj.paginator.num_pages }}">{{ page_obj.paginator.num_pages }}</a>
+    {% endif %}
+    {% if page_obj.has_next %}
+    <a class="pagination-link nav" href="?page={{ page_obj.next_page_number }}">&rsaquo;</a>
+    {% else %}
+    <span class="pagination-link nav disabled">&rsaquo;</span>
+    {% endif %}
+    <span class="pagination-meta">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  </div>
+  {% endif %}
+{% else %}
+<div class="empty-orders">
+  <i class="fas fa-box-open" style="font-size:4rem;color:#ddd;display:block;margin-bottom:1rem;"></i>
+  <h2 style="font-weight:900;color:#1a1a2e;margin-bottom:.5rem;">No orders yet!</h2>
+  <p style="color:#aaa;margin-bottom:1.5rem;">Browse grocery essentials and place your first order today.</p>
+  <a href="{% url 'all_products' %}" class="btn"><i class="fas fa-shopping-bag"></i> Start Shopping</a>
+</div>
+{% endif %}
+{% endblock %}

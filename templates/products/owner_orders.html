@@ -1,0 +1,97 @@
+{% extends 'products/base.html' %}
+{% block cat_nav %}{% endblock %}
+{% block title %}Manage Orders - Ambika Kirana Store{% endblock %}
+{% block extra_css %}
+<style>
+.filter-bar{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:1rem 1.4rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;}
+.filter-bar a{padding:.45rem 1rem;border-radius:25px;text-decoration:none;font-size:.83rem;font-weight:800;color:#555;background:#f5f5f5;transition:all .2s;}
+.filter-bar a:hover,.filter-bar a.active{background:#1a6b3a;color:#fff;}
+.o-table{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden;}
+.o-table table{width:100%;border-collapse:collapse;}
+.o-table th{background:#f9fafb;padding:.9rem 1.2rem;text-align:left;font-size:.82rem;font-weight:900;color:#888;text-transform:uppercase;letter-spacing:.3px;border-bottom:2px solid #f0f0f0;}
+.o-table td{padding:.9rem 1.2rem;border-bottom:1px solid #f8f8f8;font-size:.88rem;vertical-align:middle;}
+.o-table tr:last-child td{border-bottom:none;}
+.o-table tr:hover td{background:#fafff9;}
+.o-count{font-size:.88rem;color:#888;font-weight:700;margin-bottom:.8rem;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-title">Order <span>Management</span></div><div class="breadcrumb"><a href="{% url 'owner_dashboard' %}">Dashboard</a> › Orders</div></div>
+  <a href="{% url 'owner_dashboard' %}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="filter-bar">
+  <strong style="font-size:.85rem;color:#333;">Filter:</strong>
+  <a href="{% url 'owner_orders' %}" {% if not status_filter %}class="active"{% endif %}>All</a>
+  {% for val,label in status_choices %}
+  <a href="{% url 'owner_orders' %}?status={{ val }}" {% if status_filter == val %}class="active"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</div>
+<div class="o-count">{% if page_obj %}{{ page_obj.paginator.count }}{% else %}{{ orders|length }}{% endif %} order{% if page_obj %}{{ page_obj.paginator.count|pluralize }}{% else %}{{ orders|length|pluralize }}{% endif %} found</div>
+<div class="o-table">
+  <table>
+    <thead><tr><th>Order #</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for order in orders %}
+    <tr>
+      <td><strong><a href="{% url 'owner_order_detail' order.id %}" style="color:#1a6b3a;text-decoration:none;">#{{ order.id }}</a></strong></td>
+      <td>{{ order.user.username }}<br><span style="font-size:.75rem;color:#aaa;">{{ order.shipping_city }}</span></td>
+      <td>{{ order.created_at|date:"d M Y" }}<br><span style="font-size:.75rem;color:#aaa;">{{ order.created_at|time:"g:i A" }}</span></td>
+      <td>{{ order.items.count }} item{{ order.items.count|pluralize }}</td>
+      <td><strong>₹{{ order.total_price }}</strong></td>
+      <td>{{ order.get_payment_method_display }}<br>
+        {% if order.payment_status == 'completed' %}<span class="badge badge-green" style="font-size:.7rem;">Paid</span>
+        {% elif order.payment_status == 'pending' %}<span class="badge badge-yellow" style="font-size:.7rem;">Pending</span>
+        {% else %}<span class="badge badge-red" style="font-size:.7rem;">{{ order.get_payment_status_display }}</span>{% endif %}
+      </td>
+      <td>
+        {% if order.status == 'pending' %}<span class="badge badge-yellow">Pending</span>
+        {% elif order.status == 'approved' %}<span class="badge badge-green">Approved</span>
+        {% elif order.status == 'processing' %}<span class="badge badge-blue">Processing</span>
+        {% elif order.status == 'packed' %}<span class="badge badge-purple">Packed</span>
+        {% elif order.status == 'out_for_delivery' %}<span class="badge badge-orange">Out for Delivery</span>
+        {% elif order.status == 'delivered' %}<span class="badge badge-green">Delivered</span>
+        {% elif order.status == 'cancelled' or order.status == 'rejected' %}<span class="badge badge-red">{{ order.get_status_display }}</span>
+        {% else %}<span class="badge badge-grey">{{ order.get_status_display }}</span>{% endif %}
+      </td>
+      <td><a href="{% url 'owner_order_detail' order.id %}" class="btn btn-sm"><i class="fas fa-eye"></i> View</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8" style="text-align:center;color:#aaa;padding:2.5rem;">No orders found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+<div class="pagination-wrap">
+  {% if page_obj.has_previous %}
+  <a class="pagination-link nav" href="?{% if status_filter %}status={{ status_filter }}&{% endif %}page={{ page_obj.previous_page_number }}">&lsaquo;</a>
+  {% else %}
+  <span class="pagination-link nav disabled">&lsaquo;</span>
+  {% endif %}
+  {% if page_obj.number > 2 %}
+  <a class="pagination-link" href="?{% if status_filter %}status={{ status_filter }}&{% endif %}page=1">1</a>
+  {% endif %}
+  {% if page_obj.number > 3 %}<span class="pagination-dots">...</span>{% endif %}
+  {% for page_num in page_obj.paginator.page_range %}
+    {% if page_num >= page_obj.number|add:'-1' and page_num <= page_obj.number|add:'1' %}
+      {% if page_num == page_obj.number %}
+        <span class="pagination-link active">{{ page_num }}</span>
+      {% else %}
+        <a class="pagination-link" href="?{% if status_filter %}status={{ status_filter }}&{% endif %}page={{ page_num }}">{{ page_num }}</a>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+  {% if page_obj.number < page_obj.paginator.num_pages|add:'-2' %}<span class="pagination-dots">...</span>{% endif %}
+  {% if page_obj.number < page_obj.paginator.num_pages|add:'-1' %}
+  <a class="pagination-link" href="?{% if status_filter %}status={{ status_filter }}&{% endif %}page={{ page_obj.paginator.num_pages }}">{{ page_obj.paginator.num_pages }}</a>
+  {% endif %}
+  {% if page_obj.has_next %}
+  <a class="pagination-link nav" href="?{% if status_filter %}status={{ status_filter }}&{% endif %}page={{ page_obj.next_page_number }}">&rsaquo;</a>
+  {% else %}
+  <span class="pagination-link nav disabled">&rsaquo;</span>
+  {% endif %}
+  <span class="pagination-meta">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends 'products/base.html' %}
+{% block title %}{% if category %}{{ category.name }}{% elif query %}Search: {{ query }}{% else %}All Products{% endif %} - Ambika Kirana Store{% endblock %}
+{% block extra_css %}
+<style>
+.pl-layout{display:grid;grid-template-columns:220px 1fr;gap:1.5rem;align-items:start;}
+.sidebar{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.07);overflow:hidden;position:sticky;top:80px;}
+.sidebar-head{background:#1a6b3a;color:#fff;padding:1rem 1.2rem;font-weight:900;font-size:.9rem;display:flex;align-items:center;gap:.5rem;}
+.sidebar-list{list-style:none;padding:.5rem 0;}
+.sidebar-list li a{display:block;padding:.62rem 1.2rem;color:#333;text-decoration:none;font-size:.87rem;font-weight:600;border-left:3px solid transparent;transition:all .2s;}
+.sidebar-list li a:hover,.sidebar-list li a.active{background:#e8f5e9;color:#1a6b3a;border-left-color:#1a6b3a;font-weight:800;}
+/* Sort bar */
+.sort-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem;margin-bottom:1.2rem;background:#fff;border-radius:12px;padding:.85rem 1.2rem;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+.result-count{font-size:.88rem;font-weight:700;color:#555;}
+.result-count strong{color:#1a1a2e;}
+.sort-pills{display:flex;gap:.4rem;flex-wrap:wrap;}
+.sort-pill{font-size:.78rem;font-weight:700;color:#555;text-decoration:none;padding:.35rem .85rem;border-radius:50px;border:1.5px solid #e0e0e0;transition:all .2s;}
+.sort-pill:hover{border-color:#1a6b3a;color:#1a6b3a;}
+.sort-pill.active{background:#1a6b3a;color:#fff;border-color:#1a6b3a;}
+/* Product cards */
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:1.2rem;}
+.prod-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07);transition:all .25s;display:flex;flex-direction:column;}
+.prod-card:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(0,0,0,.13);}
+.prod-img{height:165px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);display:flex;align-items:center;justify-content:center;font-size:3.8rem;position:relative;overflow:hidden;}
+.prod-img img{width:100%;height:100%;object-fit:cover;transition:transform .35s;}
+.prod-card:hover .prod-img img{transform:scale(1.07);}
+.prod-overlay{position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(15,55,28,.85));display:flex;align-items:flex-end;justify-content:center;padding:.7rem;opacity:0;transition:opacity .25s;}
+.prod-card:hover .prod-overlay{opacity:1;}
+.prod-overlay .btn{width:100%;justify-content:center;font-size:.8rem;padding:.48rem;}
+.stock-badge{position:absolute;top:.5rem;left:.5rem;background:#1a6b3a;color:#fff;font-size:.67rem;font-weight:800;padding:.18rem .52rem;border-radius:10px;z-index:2;}
+.out-badge{background:#e74c3c;}
+.prod-body{padding:.9rem;flex:1;display:flex;flex-direction:column;}
+.prod-cat{font-size:.7rem;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:.25rem;}
+.prod-name{font-size:.91rem;font-weight:800;color:#1a1a2e;margin-bottom:.2rem;line-height:1.3;}
+.prod-unit{font-size:.74rem;color:#bbb;margin-bottom:.5rem;}
+.prod-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:auto;}
+.prod-price{font-size:1.15rem;font-weight:900;color:#1a6b3a;}
+.prod-eye{color:#1a6b3a;font-size:.78rem;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:.2rem;}
+.prod-eye:hover{text-decoration:underline;}
+.empty-state{text-align:center;padding:4rem 2rem;background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.07);}
+.empty-state i{font-size:4rem;color:#ddd;display:block;margin-bottom:1rem;}
+@media(max-width:768px){.pl-layout{grid-template-columns:1fr;}.sidebar{position:static;}.sort-bar{flex-direction:column;align-items:flex-start;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    {% if category %}<span>{{ category.name }}</span>{% elif query %}Search: <span>{{ query }}</span>{% else %}All <span>Products</span>{% endif %}
+  </h1>
+  <nav aria-label="breadcrumb" style="font-size:.85rem;color:#888;">
+    <a href="{% url 'home' %}" style="color:#1a6b3a;text-decoration:none;">Home</a>
+    &rsaquo; <a href="{% url 'all_products' %}" style="color:#1a6b3a;text-decoration:none;">Products</a>
+    {% if category %}&rsaquo; <span>{{ category.name }}</span>{% endif %}
+    {% if query %}&rsaquo; <span>&ldquo;{{ query }}&rdquo;</span>{% endif %}
+  </nav>
+</div>
+<div class="pl-layout">
+  <aside class="sidebar">
+    <div class="sidebar-head"><i class="fas fa-filter"></i> Categories</div>
+    <ul class="sidebar-list">
+      <li><a href="{% url 'all_products' %}" {% if not category and not query %}class="active"{% endif %}><i class="fas fa-border-all"></i> All Products</a></li>
+      {% for cat in categories %}
+      <li><a href="{% url 'products_by_category' cat.id %}" {% if category and category.id == cat.id %}class="active"{% endif %}>{{ cat.name }}</a></li>
+      {% endfor %}
+    </ul>
+  </aside>
+  <div>
+    <div class="section-note">
+      Stock updates daily. Prices include quality checks and are transparently displayed before checkout.
+    </div>
+    <div class="sort-bar">
+      <span class="result-count"><strong>{% if page_obj %}{{ page_obj.paginator.count }}{% else %}{{ products|length }}{% endif %}</strong> product{% if page_obj %}{{ page_obj.paginator.count|pluralize }}{% else %}{{ products|length|pluralize }}{% endif %}{% if query %} for &ldquo;{{ query }}&rdquo;{% endif %}</span>
+      <div class="sort-pills">
+        <a href="?{% if query %}q={{ query }}&{% endif %}{% if category %}cat={{ category.id }}&{% endif %}" class="sort-pill {% if not request.GET.sort %}active{% endif %}">Newest</a>
+        <a href="?{% if query %}q={{ query }}&{% endif %}{% if category %}cat={{ category.id }}&{% endif %}sort=price_asc" class="sort-pill {% if request.GET.sort == 'price_asc' %}active{% endif %}">Price &#8593;</a>
+        <a href="?{% if query %}q={{ query }}&{% endif %}{% if category %}cat={{ category.id }}&{% endif %}sort=price_desc" class="sort-pill {% if request.GET.sort == 'price_desc' %}active{% endif %}">Price &#8595;</a>
+        <a href="?{% if query %}q={{ query }}&{% endif %}{% if category %}cat={{ category.id }}&{% endif %}sort=name" class="sort-pill {% if request.GET.sort == 'name' %}active{% endif %}">A &ndash; Z</a>
+      </div>
+    </div>
+    {% if products %}
+    <div class="prod-grid">
+      {% for product in products %}
+      <div class="prod-card">
+        <div class="prod-img">
+          {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% else %}
+          {% if "rice" in product.name|lower %}&#127834;{% elif "oil" in product.name|lower %}&#129401;{% elif "ghee" in product.name|lower %}&#129480;{% elif "tea" in product.name|lower %}&#127861;{% elif "coffee" in product.name|lower %}&#9749;{% elif "chip" in product.name|lower or "snack" in product.name|lower %}&#127871;{% elif "soap" in product.name|lower or "detergent" in product.name|lower %}&#129532;{% elif "flour" in product.name|lower or "atta" in product.name|lower %}&#127806;{% else %}&#128722;{% endif %}
+          {% endif %}
+          <span class="stock-badge {% if product.stock == 0 %}out-badge{% endif %}">{% if product.stock > 0 %}In Stock{% else %}Out of Stock{% endif %}</span>
+          {% if product.stock > 0 and product.is_available %}
+          <div class="prod-overlay">
+            {% if user.is_authenticated %}
+              <form method="POST" action="{% url 'add_to_cart' product.id %}" class="ajax-add-to-cart" style="width:100%;">{% csrf_token %}<button class="btn" type="submit"><i class="fas fa-cart-plus"></i> Add to Cart</button></form>
+            {% else %}
+              <a href="{% url 'login' %}" class="btn" style="width:100%;justify-content:center;"><i class="fas fa-sign-in-alt"></i> Login to Buy</a>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+        <div class="prod-body">
+          <div class="prod-cat">{{ product.category.name }}</div>
+          <div class="prod-name">{{ product.name }}</div>
+          <div class="prod-unit">per {{ product.unit }}</div>
+          <div class="prod-bottom">
+            <div class="prod-price">&#8377;{{ product.price }}</div>
+            <a href="{% url 'product_detail' product.id %}" class="prod-eye"><i class="fas fa-eye"></i> Details</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fas fa-box-open"></i><p style="font-size:1.1rem;font-weight:700;color:#555;">No products found.</p><p style="margin-top:.5rem;color:#aaa;">{% if query %}Try a different search term.{% else %}Check back soon!{% endif %}</p><a href="{% url 'all_products' %}" class="btn" style="margin-top:1.5rem;">View All Products</a></div>
+    {% endif %}
+    {% if page_obj and page_obj.paginator.num_pages > 1 %}
+    <div class="pagination-wrap">
+      {% if page_obj.has_previous %}
+      <a class="pagination-link nav" href="?{% if query %}q={{ query }}&{% endif %}{% if category %}cat={{ category.id }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page={{ page_obj.previous_page_number }}">&lsaquo;</a>
+      {% else %}
+      <span class="pagination-link nav disabled">&lsaquo;</span>
+      {% endif %}
+      {% if page_obj.number > 2 %}
+      <a class="pagination-link" href="?{% if query %}q={{ query }}&{% endif %}{% if category %}cat={{ category.id }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page=1">1</a>
+      {% endif %}
+      {% if page_obj.number > 3 %}<span class="pagination-dots">...</span>{% endif %}
+      {% for page_num in page_obj.paginator.page_range %}
+        {% if page_num >= page_obj.number|add:'-1' and page_num <= page_obj.number|add:'1' %}
+          {% if page_num == page_obj.number %}
+            <span class="pagination-link active">{{ page_num }}</span>
+          {% else %}
+            <a class="pagination-link" href="?{% if query %}q={{ query }}&{% endif %}{% if category %}cat={{ category.id }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page={{ page_num }}">{{ page_num }}</a>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+      {% if page_obj.number < page_obj.paginator.num_pages|add:'-2' %}<span class="pagination-dots">...</span>{% endif %}
+      {% if page_obj.number < page_obj.paginator.num_pages|add:'-1' %}
+      <a class="pagination-link" href="?{% if query %}q={{ query }}&{% endif %}{% if category %}cat={{ category.id }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page={{ page_obj.paginator.num_pages }}">{{ page_obj.paginator.num_pages }}</a>
+      {% endif %}
+      {% if page_obj.has_next %}
+      <a class="pagination-link nav" href="?{% if query %}q={{ query }}&{% endif %}{% if category %}cat={{ category.id }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page={{ page_obj.next_page_number }}">&rsaquo;</a>
+      {% else %}
+      <span class="pagination-link nav disabled">&rsaquo;</span>
+      {% endif %}
+      <span class="pagination-meta">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    </div>
+    {% endif %}
+    <div class="trust-grid">
+      <div class="trust-item"><i class="fas fa-shield-alt"></i> Secure checkout experience</div>
+      <div class="trust-item"><i class="fas fa-truck"></i> Same day delivery in selected cities</div>
+      <div class="trust-item"><i class="fas fa-undo-alt"></i> Easy replacement for damaged items</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

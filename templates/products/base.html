@@ -1,0 +1,111 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Ambika Kirana Store - Grocery Essentials Online{% endblock %}</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Shop grocery essentials and daily household staples online from Ambika Kirana Store with quick delivery.">
+    <meta name="theme-color" content="#1a6b3a">
+    <meta name="keywords" content="grocery, staples, household, pantry, online grocery, Ambika Kirana Store">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231a6b3a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+    
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="top-bar"><span>Free delivery on orders above Rs.499 | Daily grocery essentials | Support: <a href="tel:9909879055" style="color:#fff;text-decoration:underline;">9909879055</a> | Email: <a href="mailto:jtyop2278@gmail.com" style="color:#fff;text-decoration:underline;">jtyop2278@gmail.com</a></span></div>
+
+    <header>
+        <div class="nav-inner">
+            <button class="mobile-toggle" type="button" aria-label="Open navigation"><i class="fas fa-bars"></i></button>
+            <a href="{% url 'home' %}" class="logo"><i class="fas fa-store"></i> Ambika Kirana <span>Store</span></a>
+            
+            <form class="search-bar" method="GET" action="{% url 'all_products' %}">
+                <input type="text" name="q" placeholder="Search rice, oils, flour, snacks, staples..." value="{{ request.GET.q }}">
+                <button type="submit"><i class="fas fa-search"></i></button>
+            </form>
+            
+            <ul class="nav-links">
+                {% if user.is_authenticated %}
+                    {% if user.is_staff %}
+                        <li><a href="{% url 'owner_dashboard' %}" class="owner-btn"><i class="fas fa-store"></i> Dashboard</a></li>
+                        <li><a href="{% url 'manage_products' %}"><i class="fas fa-boxes"></i> Products</a></li>
+                    {% endif %}
+                    <li><a href="{% url 'profile' %}"><i class="fas fa-user"></i> Profile</a></li>
+                    <li><a href="{% url 'cart' %}" class="cart-link" id="nav-cart-link"><i class="fas fa-shopping-cart"></i> Cart{% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}</a></li>
+                    <li><a href="{% url 'order_history' %}"><i class="fas fa-receipt"></i> Orders</a></li>
+                    <li><a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                {% else %}
+                    <li><a href="{% url 'login' %}" class="login-btn"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                    <li><a href="{% url 'signup' %}"><i class="fas fa-user-plus"></i> Sign Up</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </header>
+
+    <!-- Toasts Container -->
+    <div id="toast-container"></div>
+    
+    <!-- Hidden Django Messages for JS to parse -->
+    {% if messages %}
+    <div class="messages-hidden">
+        {% for message in messages %}
+            <div class="django-msg" data-tag="{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <h3><i class="fas fa-store"></i> Ambika <span>Kirana</span></h3>
+                <p>Your trusted grocery store delivering pantry and household essentials right to your doorstep.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Shop</h4>
+                <a href="{% url 'all_products' %}">All Products</a>
+                <a href="{% url 'home' %}">Featured Items</a>
+                <a href="{% url 'cart' %}">My Cart</a>
+            </div>
+            <div class="footer-col">
+                <h4>Account</h4>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'order_history' %}">My Orders</a>
+                    <a href="{% url 'logout' %}">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'signup' %}">Sign Up</a>
+                {% endif %}
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <a href="tel:9909879055"><i class="fas fa-phone"></i> 9909879055</a>
+                <a href="mailto:jtyop2278@gmail.com"><i class="fas fa-envelope"></i> jtyop2278@gmail.com</a>
+                <a href="{% url 'home' %}"><i class="fas fa-map-marker-alt"></i> Ambika Kirana Store</a>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; 2026 Ambika Kirana Store. All rights reserved. Built for reliable daily grocery delivery.</div>
+    </footer>
+
+    <!-- Main JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

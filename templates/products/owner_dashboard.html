@@ -1,0 +1,126 @@
+{% extends 'products/base.html' %}
+{% block cat_nav %}{% endblock %}
+{% block title %}Store Dashboard - Ambika Kirana Store{% endblock %}
+{% block extra_css %}
+<style>
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:2rem;}
+.stat-card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:1.4rem 1.6rem;display:flex;align-items:center;gap:1.2rem;border-left:5px solid #e0e0e0;}
+.stat-card.green{border-left-color:#1a6b3a;}
+.stat-card.yellow{border-left-color:#f39c12;}
+.stat-card.blue{border-left-color:#2980b9;}
+.stat-card.red{border-left-color:#e74c3c;}
+.stat-card.purple{border-left-color:#8e44ad;}
+.stat-icon{font-size:2rem;width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;}
+.stat-icon.green{background:#e8f5e9;color:#1a6b3a;}
+.stat-icon.yellow{background:#fff3e0;color:#f39c12;}
+.stat-icon.blue{background:#e3f2fd;color:#2980b9;}
+.stat-icon.red{background:#fce4ec;color:#e74c3c;}
+.stat-icon.purple{background:#f3e5f5;color:#8e44ad;}
+.stat-num{font-size:1.8rem;font-weight:900;color:#1a1a2e;}
+.stat-label{font-size:.82rem;color:#888;font-weight:700;}
+.dash-row{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+.dash-box{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden;}
+.dash-box-head{padding:1rem 1.4rem;background:#f9fafb;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;}
+.dash-box-title{font-size:.95rem;font-weight:900;color:#1a1a2e;}
+.recent-order{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.4rem;border-bottom:1px solid #f8f8f8;font-size:.87rem;}
+.recent-order:last-child{border-bottom:none;}
+.ro-id{font-weight:800;color:#1a1a2e;}
+.ro-user{color:#888;}
+.ro-price{font-weight:800;color:#1a6b3a;}
+.low-stock-row{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1.4rem;border-bottom:1px solid #f8f8f8;font-size:.87rem;}
+.low-stock-row:last-child{border-bottom:none;}
+.ls-name{font-weight:800;color:#1a1a2e;}
+.ls-stock{background:#f8d7da;color:#721c24;border-radius:20px;padding:.15rem .6rem;font-size:.75rem;font-weight:800;}
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;padding:1.2rem;}
+.qa-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;padding:1.2rem;background:#f9fafb;border-radius:10px;text-decoration:none;color:#1a1a2e;font-size:.82rem;font-weight:800;transition:all .2s;border:2px solid transparent;}
+.qa-btn:hover{background:#e8f5e9;border-color:#1a6b3a;color:#1a6b3a;}
+.qa-btn i{font-size:1.5rem;color:#1a6b3a;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-title">Store <span>Dashboard</span></div><div class="breadcrumb">Welcome back, {{ user.username }} 👋</div></div>
+  <div style="display:flex;gap:.6rem;">
+    <a href="{% url 'profile' %}" class="btn btn-outline"><i class="fas fa-user"></i> Profile</a>
+    <a href="{% url 'owner_orders' %}" class="btn"><i class="fas fa-list"></i> All Orders</a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="dash-grid">
+  <div class="stat-card yellow">
+    <div class="stat-icon yellow"><i class="fas fa-clock"></i></div>
+    <div><div class="stat-num">{{ pending_orders }}</div><div class="stat-label">Pending Approval</div></div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-icon blue"><i class="fas fa-check"></i></div>
+    <div><div class="stat-num">{{ approved_orders }}</div><div class="stat-label">Approved Orders</div></div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon green"><i class="fas fa-check-double"></i></div>
+    <div><div class="stat-num">{{ delivered_orders }}</div><div class="stat-label">Delivered</div></div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon red"><i class="fas fa-times"></i></div>
+    <div><div class="stat-num">{{ cancelled_orders }}</div><div class="stat-label">Cancelled</div></div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon green"><i class="fas fa-rupee-sign"></i></div>
+    <div><div class="stat-num">₹{{ total_revenue }}</div><div class="stat-label">Total Revenue</div></div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-icon purple"><i class="fas fa-shopping-cart"></i></div>
+    <div><div class="stat-num">{{ today_orders }}</div><div class="stat-label">Today's Orders</div></div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-icon blue"><i class="fas fa-box"></i></div>
+    <div><div class="stat-num">{{ total_products }}</div><div class="stat-label">Total Products</div></div>
+  </div>
+  <div class="stat-card yellow">
+    <div class="stat-icon yellow"><i class="fas fa-tags"></i></div>
+    <div><div class="stat-num">{{ total_categories }}</div><div class="stat-label">Categories</div></div>
+  </div>
+</div>
+
+<!-- Main row -->
+<div class="dash-row">
+  <div class="dash-box">
+    <div class="dash-box-head">
+      <span class="dash-box-title"><i class="fas fa-receipt" style="color:#1a6b3a;"></i> Recent Orders</span>
+      <a href="{% url 'owner_orders' %}" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    {% for order in recent_orders %}
+    <div class="recent-order">
+      <div><div class="ro-id"><a href="{% url 'owner_order_detail' order.id %}" style="text-decoration:none;color:#1a6b3a;">#{{ order.id }}</a></div><div class="ro-user">{{ order.user.username }} · {{ order.created_at|date:"d M, g:i A" }}</div></div>
+      {% if order.status == 'pending' %}<span class="badge badge-yellow">Pending</span>
+      {% elif order.status == 'approved' %}<span class="badge badge-green">Approved</span>
+      {% elif order.status == 'delivered' %}<span class="badge badge-green">Delivered</span>
+      {% elif order.status == 'cancelled' or order.status == 'rejected' %}<span class="badge badge-red">{{ order.get_status_display }}</span>
+      {% else %}<span class="badge badge-blue">{{ order.get_status_display }}</span>{% endif %}
+      <div class="ro-price">₹{{ order.total_price }}</div>
+    </div>
+    {% empty %}
+    <div style="padding:2rem;text-align:center;color:#aaa;font-size:.9rem;">No orders yet.</div>
+    {% endfor %}
+  </div>
+  <div>
+    <div class="dash-box" style="margin-bottom:1.2rem;">
+      <div class="dash-box-head"><span class="dash-box-title"><i class="fas fa-exclamation-triangle" style="color:#e74c3c;"></i> Low Stock Alert</span></div>
+      {% for p in low_stock_products %}
+      <div class="low-stock-row"><span class="ls-name">{{ p.name }}</span><span class="ls-stock">{{ p.stock }} left</span></div>
+      {% empty %}
+      <div style="padding:1.2rem;text-align:center;color:#aaa;font-size:.87rem;">All products well stocked ✓</div>
+      {% endfor %}
+    </div>
+    <div class="dash-box">
+      <div class="dash-box-head"><span class="dash-box-title"><i class="fas fa-bolt" style="color:#f39c12;"></i> Quick Actions</span></div>
+      <div class="quick-actions">
+        <a href="{% url 'owner_orders' %}?status=pending" class="qa-btn"><i class="fas fa-inbox"></i> Pending Orders</a>
+        <a href="{% url 'add_product' %}" class="qa-btn"><i class="fas fa-plus-circle"></i> Add Product</a>
+        <a href="{% url 'manage_products' %}" class="qa-btn"><i class="fas fa-boxes"></i> Manage Products</a>
+        <a href="{% url 'add_category' %}" class="qa-btn"><i class="fas fa-folder-plus"></i> Add Category</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'products/base.html' %}
+{% block cat_nav %}{% endblock %}
+{% block title %}Order #{{ order.id }} - Owner View - Ambika Kirana Store{% endblock %}
+{% block extra_css %}
+<style>
+.od-layout{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;align-items:start;}
+.od-box{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden;margin-bottom:1.2rem;}
+.od-box-head{padding:1rem 1.4rem;background:#f9fafb;border-bottom:1px solid #f0f0f0;font-size:.95rem;font-weight:900;color:#1a1a2e;display:flex;align-items:center;gap:.5rem;}
+.od-box-head i{color:#1a6b3a;}
+.od-item{display:grid;grid-template-columns:65px 1fr auto;gap:1rem;padding:1rem 1.4rem;border-bottom:1px solid #f8f8f8;align-items:center;}
+.od-item:last-child{border-bottom:none;}
+.od-img{width:65px;height:65px;border-radius:10px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);display:flex;align-items:center;justify-content:center;font-size:2rem;overflow:hidden;}
+.od-img img{width:100%;height:100%;object-fit:cover;}
+.od-item-name{font-size:.92rem;font-weight:800;color:#1a1a2e;}
+.od-item-meta{font-size:.78rem;color:#aaa;}
+.od-item-price{font-size:.98rem;font-weight:900;color:#1a6b3a;text-align:right;}
+.info-row{display:flex;justify-content:space-between;padding:.6rem 1.4rem;font-size:.87rem;border-bottom:1px solid #f5f5f5;}
+.info-row:last-child{border-bottom:none;}
+.il{color:#888;font-weight:700;}
+.iv{color:#1a1a2e;font-weight:700;}
+.total-band{display:flex;justify-content:space-between;padding:.9rem 1.4rem;background:#f0faf4;font-size:1.1rem;font-weight:900;color:#1a6b3a;}
+.status-form{padding:1.4rem;}
+.sf-label{font-size:.85rem;font-weight:800;color:#333;margin-bottom:.4rem;display:block;}
+.sf-select{width:100%;padding:.7rem 1rem;border:2px solid #e0e0e0;border-radius:8px;font-size:.92rem;font-family:inherit;margin-bottom:1rem;transition:border-color .2s;}
+.sf-select:focus{outline:none;border-color:#1a6b3a;}
+.sf-note{width:100%;padding:.7rem 1rem;border:2px solid #e0e0e0;border-radius:8px;font-size:.88rem;font-family:inherit;min-height:80px;resize:vertical;margin-bottom:1rem;}
+.sf-note:focus{outline:none;border-color:#1a6b3a;}
+.status-colors{margin-bottom:.4rem;font-size:.8rem;color:#888;}
+.cust-info{padding:1rem 1.4rem;font-size:.87rem;color:#555;line-height:1.9;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Order <span>#{{ order.id }}</span></div>
+    <div class="breadcrumb"><a href="{% url 'owner_dashboard' %}">Dashboard</a> › <a href="{% url 'owner_orders' %}">Orders</a> › #{{ order.id }}</div>
+  </div>
+  {% if order.status == 'pending' %}<span class="badge badge-yellow" style="font-size:.9rem;padding:.5rem 1.1rem;"><i class="fas fa-clock"></i> Awaiting Approval</span>
+  {% elif order.status == 'approved' %}<span class="badge badge-green" style="font-size:.9rem;padding:.5rem 1.1rem;"><i class="fas fa-check"></i> Approved</span>
+  {% elif order.status == 'delivered' %}<span class="badge badge-green" style="font-size:.9rem;padding:.5rem 1.1rem;"><i class="fas fa-check-double"></i> Delivered</span>
+  {% elif order.status == 'cancelled' or order.status == 'rejected' %}<span class="badge badge-red" style="font-size:.9rem;padding:.5rem 1.1rem;"><i class="fas fa-times"></i> {{ order.get_status_display }}</span>
+  {% else %}<span class="badge badge-blue" style="font-size:.9rem;padding:.5rem 1.1rem;"><i class="fas fa-cog"></i> {{ order.get_status_display }}</span>{% endif %}
+</div>
+
+<div class="od-layout">
+  <!-- Left: items + customer info -->
+  <div>
+    <div class="od-box">
+      <div class="od-box-head"><i class="fas fa-box"></i> Order Items ({{ order.items.count }})</div>
+      {% for item in order.items.all %}
+      <div class="od-item">
+        <div class="od-img">{% if item.product.image %}<img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">{% else %}{% if "bread" in item.product.name|lower %}🍞{% elif "rice" in item.product.name|lower %}🍚{% elif "oil" in item.product.name|lower %}🫙{% elif "snack" in item.product.name|lower %}🍪{% else %}🛒{% endif %}{% endif %}</div>
+        <div>
+          <div class="od-item-name">{{ item.product.name }}</div>
+          <div class="od-item-meta">{{ item.quantity }} × ₹{{ item.price }} &nbsp;|&nbsp; {{ item.product.unit }}</div>
+        </div>
+        <div class="od-item-price">₹{{ item.get_subtotal }}</div>
+      </div>
+      {% endfor %}
+      <div style="display:flex;justify-content:space-between;padding:.5rem 1.4rem;font-size:.88rem;color:#666;"><span>Subtotal</span><span>₹{{ order.total_price }}</span></div>
+      <div class="total-band"><span>Total</span><span>₹{{ order.total_price }}</span></div>
+    </div>
+
+    <div class="od-box">
+      <div class="od-box-head"><i class="fas fa-user"></i> Customer Details</div>
+      <div class="cust-info">
+        <strong>Name:</strong> {{ order.user.get_full_name|default:order.user.username }}<br>
+        <strong>Username:</strong> {{ order.user.username }}<br>
+        <strong>Email:</strong> {{ order.user.email }}<br>
+        <strong>Phone:</strong> {{ order.phone_number }}<br>
+        <strong>Address:</strong> {{ order.shipping_address }}, {{ order.shipping_city }}, {{ order.shipping_state }} – {{ order.shipping_pincode }}
+      </div>
+    </div>
+
+    <div class="od-box">
+      <div class="od-box-head"><i class="fas fa-credit-card"></i> Payment Info</div>
+      <div class="info-row"><span class="il">Method</span><span class="iv">{{ order.get_payment_method_display }}</span></div>
+      <div class="info-row"><span class="il">Status</span><span class="iv">{{ order.get_payment_status_display }}</span></div>
+      {% if order.transaction_id %}<div class="info-row"><span class="il">Transaction ID</span><span class="iv">{{ order.transaction_id }}</span></div>{% endif %}
+      <div class="info-row"><span class="il">Order Date</span><span class="iv">{{ order.created_at|date:"d M Y, g:i A" }}</span></div>
+      {% if order.approved_by %}<div class="info-row"><span class="il">Approved by</span><span class="iv">{{ order.approved_by.username }} on {{ order.approved_at|date:"d M Y" }}</span></div>{% endif %}
+    </div>
+  </div>
+
+  <!-- Right: update status -->
+  <div>
+    <div class="od-box">
+      <div class="od-box-head"><i class="fas fa-edit"></i> Update Order Status</div>
+      <form method="POST" action="{% url 'update_order_status' order.id %}" class="status-form">
+        {% csrf_token %}
+        <label class="sf-label">Current Status: <strong>{{ order.get_status_display }}</strong></label>
+        <label class="sf-label" style="margin-top:.8rem;">Change to:</label>
+        <select name="status" class="sf-select">
+          {% for val,label in order.STATUS_CHOICES %}
+          <option value="{{ val }}" {% if val == order.status %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <label class="sf-label">Note to Customer (optional):</label>
+        <textarea name="owner_note" class="sf-note" placeholder="e.g. Your order is being packed...">{{ order.owner_note }}</textarea>
+        <button type="submit" class="btn" style="width:100%;justify-content:center;"><i class="fas fa-save"></i> Update Status</button>
+      </form>
+    </div>
+
+    {% if order.status == 'pending' %}
+    <div style="background:#fff3e0;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:1.4rem;text-align:center;">
+      <i class="fas fa-exclamation-circle" style="font-size:2rem;color:#f39c12;"></i>
+      <p style="font-size:.88rem;color:#a04000;margin:.6rem 0;font-weight:700;">This order is awaiting your approval. Change status to <strong>Approved</strong> to confirm.</p>
+      <form method="POST" action="{% url 'update_order_status' order.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="status" value="approved">
+        <input type="hidden" name="owner_note" value="Your order has been approved and is being processed.">
+        <button type="submit" class="btn" style="background:#1a6b3a;width:100%;justify-content:center;"><i class="fas fa-check"></i> Approve This Order</button>
+      </form>
+      <form method="POST" action="{% url 'update_order_status' order.id %}" style="margin-top:.6rem;">
+        {% csrf_token %}
+        <input type="hidden" name="status" value="rejected">
+        <input type="hidden" name="owner_note" value="Sorry, your order could not be fulfilled.">
+        <button type="submit" class="btn btn-red" style="width:100%;justify-content:center;"><i class="fas fa-times"></i> Reject Order</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div style="margin-top:.8rem;"><a href="{% url 'owner_orders' %}" class="btn btn-outline" style="width:100%;justify-content:center;"><i class="fas fa-arrow-left"></i> Back to Orders</a></div>
+  </div>
+</div>
+{% endblock %}

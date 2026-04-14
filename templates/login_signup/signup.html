@@ -1,0 +1,65 @@
+{% extends 'products/base.html' %}
+{% block title %}Sign Up - Ambika Kirana Store{% endblock %}
+{% block cat_nav %}{% endblock %}
+{% block extra_css %}
+<style>
+.auth-wrap{max-width:980px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:18px;box-shadow:0 8px 28px rgba(0,0,0,.1);overflow:hidden;}
+.auth-left{background:linear-gradient(150deg,#176838,#2aae62);padding:2.4rem;color:#fff;}
+.auth-left h1{font-size:2rem;font-weight:900;margin-bottom:.6rem;}
+.auth-left p{opacity:.92;line-height:1.65;}
+.auth-chip{margin-top:1rem;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:.7rem .8rem;font-size:.84rem;}
+.auth-right{padding:2.2rem;}
+.auth-right h2{font-size:1.75rem;color:var(--dark);margin-bottom:.3rem;}
+.auth-right p{color:var(--text-light);margin-bottom:1.2rem;}
+.field{margin-bottom:1rem;}
+.field label{font-size:.84rem;font-weight:800;color:#345;display:block;margin-bottom:.38rem;}
+.field input{width:100%;padding:.78rem .9rem;border:2px solid #e3ece6;border-radius:10px;}
+.field input:focus{border-color:var(--primary);outline:none;}
+.auth-footer{margin-top:1rem;font-size:.92rem;color:#667;}
+.auth-footer a{color:var(--primary);font-weight:700;text-decoration:none;}
+.auth-footer a:hover{text-decoration:underline;}
+@media(max-width:840px){.auth-wrap{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Create <span>Account</span></h1>
+  <nav class="breadcrumb"><a href="{% url 'home' %}">Home</a> &rsaquo; Sign Up</nav>
+</div>
+<div class="auth-wrap">
+  <div class="auth-left">
+    <h1>Join Ambika Kirana</h1>
+    <p>Create your account to shop daily essentials, track orders, and access member-only offers.</p>
+    <div class="auth-chip">Inventory updates every day</div>
+    <div class="auth-chip">Simple reorder and checkout process</div>
+    <div class="auth-chip">Reliable support for delivery issues</div>
+  </div>
+  <div class="auth-right">
+    <h2>Sign Up</h2>
+    <p>Fill your details to get started.</p>
+    <form action="{% url 'signup' %}" method="POST">
+      {% csrf_token %}
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Choose a username" required autofocus>
+      </div>
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="your@email.com" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Create a password" required>
+      </div>
+      <div class="field">
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm your password" required>
+      </div>
+      <button type="submit" class="btn" style="width:100%;"><i class="fas fa-user-plus"></i> Create Account</button>
+      <div class="auth-footer">
+        <p>Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

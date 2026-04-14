@@ -1,0 +1,67 @@
+{% extends 'products/base.html' %}
+{% block title %}Add Product - Ambika Kirana Store{% endblock %}
+{% block cat_nav %}{% endblock %}
+{% block extra_css %}
+<style>
+.form-wrap{max-width:700px;background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:2rem;}
+.form-group{margin-bottom:1.2rem;}
+.form-group label{display:block;font-size:.85rem;font-weight:800;color:#333;margin-bottom:.4rem;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:.75rem 1rem;border:2px solid #e0e0e0;border-radius:8px;font-family:inherit;font-size:.92rem;outline:none;transition:border-color .2s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#1a6b3a;box-shadow:0 0 0 3px rgba(26,107,58,.08);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.price-wrap{position:relative;}
+.price-wrap span{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:#1a6b3a;font-weight:800;font-size:1rem;}
+.price-wrap input{padding-left:2.2rem;}
+.img-preview{display:none;margin-top:.5rem;border-radius:8px;max-height:160px;object-fit:cover;}
+.form-actions{display:flex;gap:1rem;margin-top:1.5rem;}
+@media(max-width:600px){.form-row{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-plus-circle"></i> Add <span>Product</span></h1>
+  <nav style="font-size:.85rem;color:#888;"><a href="{% url 'owner_dashboard' %}" style="color:#1a6b3a;text-decoration:none;">Dashboard</a> &rsaquo; <a href="{% url 'manage_products' %}" style="color:#1a6b3a;text-decoration:none;">Products</a> &rsaquo; Add</nav>
+</div>
+<div class="form-wrap">
+  <form method="POST" enctype="multipart/form-data" action="{% url 'add_product' %}">{% csrf_token %}
+    <div class="form-row">
+      <div class="form-group"><label>Product Name *</label><input type="text" name="name" placeholder="e.g. Basmati Rice" required autofocus></div>
+      <div class="form-group"><label>Category *</label>
+        <select name="category" required>
+          <option value="">-- Select Category --</option>
+          {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Description</label><textarea name="description" rows="3" placeholder="Product description (optional)"></textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>Price (&#8377;) *</label><div class="price-wrap"><span>&#8377;</span><input type="number" name="price" step="0.01" min="0" placeholder="0.00" required></div></div>
+      <div class="form-group"><label>Unit *</label>
+        <select name="unit">
+          <option value="kg">Per kg</option>
+          <option value="g">Per 100g</option>
+          <option value="litre">Per litre</option>
+          <option value="piece">Per piece</option>
+          <option value="dozen">Per dozen</option>
+          <option value="pack">Per pack</option>
+          <option value="unit">Per unit</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Stock Quantity *</label><input type="number" name="stock" min="0" value="0" placeholder="Available units"></div>
+      <div class="form-group"><label>Product Image</label><input type="file" name="image" accept="image/*" onchange="previewImg(this)"><img id="imgPreview" class="img-preview"></div>
+    </div>
+    <div class="form-group">
+      <label>Or Product Image URL</label>
+      <input type="url" name="image_url" placeholder="https://example.com/product-image.jpg">
+    </div>
+    <div class="form-group"><label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;"><input type="checkbox" name="is_available" checked style="width:auto;margin-right:.4rem;"> Mark as Available (visible in store)</label></div>
+    <div class="form-actions">
+      <a href="{% url 'manage_products' %}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Cancel</a>
+      <button type="submit" class="btn" style="flex:1;justify-content:center;"><i class="fas fa-plus"></i> Add Product</button>
+    </div>
+  </form>
+</div>
+<script>function previewImg(input){if(input.files&&input.files[0]){var r=new FileReader();r.onload=function(e){var p=document.getElementById('imgPreview');p.src=e.target.result;p.style.display='block';};r.readAsDataURL(input.files[0]);}}</script>
+{% endblock %}
