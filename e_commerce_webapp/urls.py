@@ -22,7 +22,9 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('auth/', include('login_signup.urls')),
+    path('', include('home_page.urls')),
     path('', include('products.urls')),
+    path('', include('cart.urls')),
 ]
 
 # Serve media files in development

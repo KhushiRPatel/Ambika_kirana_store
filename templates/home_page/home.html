@@ -1,11 +1,190 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Login Page</title>
-  </head>
-  <body>
-   <h1>Home</h1>
-  </body>
-</html>
+{% extends 'products/base.html' %}
+{% block title %}Ambika Kirana Store - Grocery Essentials Online{% endblock %}
+{% block extra_css %}
+<style>
+/* ── Hero ── */
+.hero{background:linear-gradient(135deg,#166b38 0%,#1a6b3a 40%,#27ae60 100%);border-radius:20px;padding:3.5rem 3rem;color:#fff;position:relative;overflow:hidden;margin-bottom:2.5rem;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:2rem;align-items:center;}
+.hero::before{content:'';position:absolute;top:-80px;right:-60px;width:340px;height:340px;background:rgba(255,255,255,.07);border-radius:50%;pointer-events:none;}
+.hero::after{content:'';position:absolute;bottom:-100px;left:32%;width:250px;height:250px;background:rgba(255,255,255,.04);border-radius:50%;pointer-events:none;}
+.hero-content{position:relative;z-index:1;}
+.hero-badge{display:inline-flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:30px;padding:.32rem 1rem;font-size:.82rem;font-weight:700;letter-spacing:.2px;margin-bottom:1.2rem;}
+.hero h1{font-size:2.75rem;font-weight:900;line-height:1.18;margin-bottom:1rem;}
+.hero h1 span{color:#f9e94e;font-style:italic;}
+.hero p{font-size:1rem;opacity:.88;margin-bottom:1.6rem;line-height:1.75;max-width:420px;}
+.hero-btns{display:flex;gap:.8rem;flex-wrap:wrap;margin-bottom:2rem;}
+.hero-btns .btn{font-size:.95rem;padding:.8rem 1.8rem;}
+.hero-secondary{background:rgba(255,255,255,.18) !important;border:1.5px solid rgba(255,255,255,.45) !important;color:#fff !important;box-shadow:none !important;}
+.hero-secondary:hover{background:rgba(255,255,255,.28) !important;box-shadow:none !important;}
+.hero-stats{display:flex;gap:1.4rem;align-items:center;}
+.hstat{text-align:center;}.hstat strong{display:block;font-size:1.4rem;font-weight:900;line-height:1.1;}
+.hstat span{font-size:.74rem;opacity:.75;display:block;}
+.hstat-div{width:1px;height:30px;background:rgba(255,255,255,.3);}
+.hero-visual{position:relative;z-index:1;min-width:0;width:100%;}
+.shop-panel{background:rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:1rem;max-width:430px;margin-left:auto;}
+.shop-photo-wrap{border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.25);height:250px;background:#cfe8d2;}
+.shop-photo-wrap iframe{width:100%;height:100%;border:0;}
+.shop-meta{margin-top:.8rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;}
+.shop-name{font-size:.88rem;font-weight:800;}
+.shop-links{display:flex;gap:.4rem;flex-wrap:wrap;}
+.shop-link{display:inline-flex;align-items:center;gap:.3rem;padding:.35rem .6rem;border-radius:20px;background:rgba(255,255,255,.18);color:#fff;text-decoration:none;font-size:.75rem;font-weight:700;border:1px solid rgba(255,255,255,.26);}
+.shop-link:hover{background:rgba(255,255,255,.28);}
+/* ── Features ── */
+.features{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2.5rem;}
+.feature{background:#fff;border-radius:14px;padding:1.15rem 1.3rem;display:flex;align-items:center;gap:.9rem;box-shadow:0 2px 12px rgba(0,0,0,.07);transition:all .22s;}
+.feature:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.11);}
+.feat-icon{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.feat-icon i{font-size:1.25rem;color:#1a6b3a;}
+.feat-text h4{font-size:.9rem;font-weight:800;color:#1a1a2e;margin-bottom:.12rem;}
+.feat-text p{font-size:.75rem;color:#888;margin:0;}
+/* ── Section heads ── */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;}
+.sec-title{font-size:1.45rem;font-weight:900;color:#1a1a2e;display:flex;align-items:center;gap:.6rem;}
+.sec-title::before{content:'';display:block;width:4px;height:26px;background:linear-gradient(180deg,#1a6b3a,#27ae60);border-radius:4px;}
+.sec-link{color:#1a6b3a;font-weight:700;font-size:.88rem;text-decoration:none;}
+.sec-link:hover{text-decoration:underline;}
+/* ── Category Cards ── */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:1rem;margin-bottom:3rem;}
+.cat-card{border-radius:16px;padding:1.3rem .8rem;text-align:center;text-decoration:none;color:#1a1a2e;box-shadow:0 2px 12px rgba(0,0,0,.07);transition:all .25s;}
+.cat-card:hover{transform:translateY(-5px);box-shadow:0 10px 30px rgba(0,0,0,.13);}
+.cat-icon{font-size:2.5rem;margin-bottom:.5rem;display:block;}
+.cat-name{font-size:.82rem;font-weight:800;}
+.cat-card:nth-child(6n+1){background:linear-gradient(135deg,#e8f5e9,#d4edda);}
+.cat-card:nth-child(6n+2){background:linear-gradient(135deg,#fff3e0,#ffe0b2);}
+.cat-card:nth-child(6n+3){background:linear-gradient(135deg,#e3f2fd,#bbdefb);}
+.cat-card:nth-child(6n+4){background:linear-gradient(135deg,#fce4ec,#f8bbd0);}
+.cat-card:nth-child(6n+5){background:linear-gradient(135deg,#f3e5f5,#e1bee7);}
+.cat-card:nth-child(6n+6){background:linear-gradient(135deg,#e0f7fa,#b2ebf2);}
+/* ── Product Cards ── */
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.2rem;margin-bottom:3rem;}
+.prod-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07);transition:all .25s;display:flex;flex-direction:column;}
+.prod-card:hover{transform:translateY(-5px);box-shadow:0 12px 35px rgba(0,0,0,.14);}
+.prod-img{height:180px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);display:flex;align-items:center;justify-content:center;font-size:4.5rem;position:relative;overflow:hidden;}
+.prod-img img{width:100%;height:100%;object-fit:cover;transition:transform .35s;}
+.prod-card:hover .prod-img img{transform:scale(1.07);}
+.prod-overlay{position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(15,55,28,.85));display:flex;align-items:flex-end;justify-content:center;padding:.8rem;opacity:0;transition:opacity .25s;}
+.prod-card:hover .prod-overlay{opacity:1;}
+.prod-overlay .btn{width:100%;justify-content:center;font-size:.83rem;padding:.5rem;}
+.prod-badge{position:absolute;top:.55rem;left:.55rem;background:#e74c3c;color:#fff;font-size:.68rem;font-weight:800;padding:.2rem .55rem;border-radius:10px;z-index:2;}
+.prod-body{padding:1rem;flex:1;display:flex;flex-direction:column;}
+.prod-cat{font-size:.7rem;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:.3rem;}
+.prod-name{font-size:.94rem;font-weight:800;color:#1a1a2e;margin-bottom:.2rem;line-height:1.3;}
+.prod-unit{font-size:.76rem;color:#bbb;margin-bottom:.6rem;}
+.prod-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:auto;}
+.prod-price{font-size:1.2rem;font-weight:900;color:#1a6b3a;}
+.prod-eye{color:#1a6b3a;font-size:.8rem;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:.25rem;}
+.prod-eye:hover{text-decoration:underline;}
+/* ── Promo Band ── */
+.promo-band{background:linear-gradient(90deg,#e67e22,#f39c12,#f5c518);border-radius:16px;padding:1.4rem 2rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:2.5rem;flex-wrap:wrap;gap:1rem;box-shadow:0 4px 20px rgba(243,156,18,.25);}
+.promo-band h3{font-size:1.25rem;font-weight:900;color:#1a1a2e;}
+.promo-band p{font-size:.88rem;color:#4a2f00;opacity:.85;}
+.promo-band .btn{background:#1a1a2e;color:#f9e94e;font-weight:800;}
+.promo-band .btn:hover{background:#2d2d2d;}
+.empty{text-align:center;padding:3rem;color:#aaa;}
+.empty i{font-size:3.5rem;margin-bottom:1rem;display:block;}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;}
+  .hero-visual{display:none;}
+  .features{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:600px){
+  .features{grid-template-columns:1fr 1fr;}
+  .hero{padding:2rem 1.5rem;}
+  .hero h1{font-size:1.95rem;}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">Trusted grocery staples, every day</div>
+    <h1>Your Grocery<br>Delivered <span>Fast</span></h1>
+    <p>Shop daily grocery essentials, pantry staples, snacks and household products at the best prices.</p>
+    <div class="hero-btns">
+      <a href="{% url 'all_products' %}" class="btn btn-white"><i class="fas fa-shopping-bag"></i> Shop Now</a>
+      {% if not user.is_authenticated %}
+        <a href="{% url 'signup' %}" class="btn hero-secondary"><i class="fas fa-user-plus"></i> Create Account</a>
+      {% else %}
+        <a href="{% url 'order_history' %}" class="btn hero-secondary"><i class="fas fa-receipt"></i> My Orders</a>
+      {% endif %}
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><strong>500+</strong><span>Products</span></div>
+      <div class="hstat-div"></div>
+      <div class="hstat"><strong>100%</strong><span>Quality</span></div>
+      <div class="hstat-div"></div>
+      <div class="hstat"><strong>Trusted</strong><span>Brand</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="shop-panel">
+      <div class="shop-photo-wrap">
+        <iframe loading="lazy" allowfullscreen src="https://www.google.com/maps?q=23.520963,72.2495941&z=18&output=embed"></iframe>
+      </div>
+      <div class="shop-meta">
+        <div class="shop-name">Ambika Kirana Store</div>
+        <div class="shop-links">
+          <a class="shop-link" href="https://maps.app.goo.gl/cCygCkPiYxtkTqMU8" target="_blank" rel="noopener noreferrer"><i class="fas fa-map-marker-alt"></i> Open Map</a>
+          <a class="shop-link" href="https://www.google.com/maps/place/Ambika+Kirana+Store/@23.520952,72.2495583,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICW4vuGKw!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FAPNQkAECZeu_JqxDvVIU6R_0AozOSrT0dI4EfxLAU3G2z9N-jM874x9Eqskk-px2shDLr61-6nt4yqTehvu0JJhXzGulHgw2n2sViJBNF-4G1SKVyrRwmDwrj_LoMwo3CUif_g-Ugf_J%3Dw114-h86-k-no!7i4000!8i3000!4m7!3m6!1s0x395c6bf48bbff107:0xb2f9012e0c4cb9c4!8m2!3d23.520963!4d72.2495941!10e5!16s%2Fg%2F11pkhrc3vr" target="_blank" rel="noopener noreferrer"><i class="fas fa-camera"></i> Shop Photos</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Feature Strip -->
+<div class="features">
+  <div class="feature"><div class="feat-icon"><i class="fas fa-store"></i></div><div class="feat-text"><h4>In-Store Pickup</h4><p>Ready for pickup same day</p></div></div>
+  <div class="feature"><div class="feat-icon"><i class="fas fa-check-circle"></i></div><div class="feat-text"><h4>Quality Checked</h4><p>Reliable brand sourcing</p></div></div>
+  <div class="feature"><div class="feat-icon"><i class="fas fa-shield-alt"></i></div><div class="feat-text"><h4>Safe Payments</h4><p>Secure &amp; encrypted checkout</p></div></div>
+  <div class="feature"><div class="feat-icon"><i class="fas fa-undo-alt"></i></div><div class="feat-text"><h4>Easy Returns</h4><p>Hassle-free policy</p></div></div>
+</div>
+
+<!-- Promo Band -->
+<div class="promo-band">
+  <div>
+    <h3>Daily Grocery Essentials &mdash; Delivered Fast!</h3>
+    <p>Trusted pantry and household products with transparent pricing every day.</p>
+  </div>
+  <a href="{% url 'all_products' %}" class="btn"><i class="fas fa-arrow-right"></i> Browse All</a>
+</div>
+
+<!-- Categories removed for cleaner navigation -->
+
+<!-- Featured Products -->
+<div class="sec-head"><h2 class="sec-title">Featured Products</h2><a href="{% url 'all_products' %}" class="sec-link">View All &rarr;</a></div>
+{% if featured_products %}
+<div class="prod-grid">
+  {% for product in featured_products %}
+  <div class="prod-card">
+    <div class="prod-img">
+      {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">
+      {% else %}{% if "rice" in product.name|lower %}&#127834;{% elif "oil" in product.name|lower %}&#129401;{% elif "ghee" in product.name|lower %}&#129480;{% elif "tea" in product.name|lower %}&#127861;{% elif "coffee" in product.name|lower %}&#9749;{% elif "chip" in product.name|lower or "snack" in product.name|lower %}&#127871;{% elif "soap" in product.name|lower or "detergent" in product.name|lower %}&#129532;{% elif "flour" in product.name|lower or "atta" in product.name|lower %}&#127806;{% else %}&#128722;{% endif %}{% endif %}
+      {% if product.stock < 5 and product.stock > 0 %}<span class="prod-badge">Low Stock</span>{% endif %}
+      {% if product.stock > 0 and product.is_available %}
+      <div class="prod-overlay">
+        {% if user.is_authenticated %}
+          <form method="POST" action="{% url 'add_to_cart' product.id %}" class="ajax-add-to-cart" style="width:100%;">{% csrf_token %}<button type="submit" class="btn"><i class="fas fa-cart-plus"></i> Add to Cart</button></form>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn" style="width:100%;justify-content:center;"><i class="fas fa-sign-in-alt"></i> Login to Buy</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="prod-body">
+      <div class="prod-cat">{{ product.category.name }}</div>
+      <div class="prod-name">{{ product.name }}</div>
+      <div class="prod-unit">per {{ product.unit }}</div>
+      <div class="prod-bottom">
+        <div class="prod-price">&#8377;{{ product.price }}</div>
+        <a href="{% url 'product_detail' product.id %}" class="prod-eye"><i class="fas fa-eye"></i> Details</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty"><i class="fas fa-box-open"></i><p>No products yet. Add some via the store dashboard.</p></div>
+{% endif %}
+{% endblock %}

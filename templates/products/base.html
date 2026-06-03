@@ -26,29 +26,44 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <div class="top-bar"><span>Free delivery on orders above Rs.499 | Daily grocery essentials | Support: <a href="tel:9909879055" style="color:#fff;text-decoration:underline;">9909879055</a> | Email: <a href="mailto:jtyop2278@gmail.com" style="color:#fff;text-decoration:underline;">jtyop2278@gmail.com</a></span></div>
+    {% if user.is_authenticated and user.is_staff %}
+    <div class="top-bar" style="background:#1a2e4a;"><span><i class="fas fa-shield-alt"></i> Store Owner Mode &mdash; Ambika Kirana Store &nbsp;|&nbsp; Support: <a href="tel:9909879055" style="color:#fff;text-decoration:underline;">9909879055</a></span></div>
+    {% else %}
+    <div class="top-bar"><span>Daily grocery essentials | Support: <a href="tel:9909879055" style="color:#fff;text-decoration:underline;">9909879055</a> | Email: <a href="mailto:jtyop2278@gmail.com" style="color:#fff;text-decoration:underline;">jtyop2278@gmail.com</a></span></div>
+    {% endif %}
 
     <header>
         <div class="nav-inner">
             <button class="mobile-toggle" type="button" aria-label="Open navigation"><i class="fas fa-bars"></i></button>
             <a href="{% url 'home' %}" class="logo"><i class="fas fa-store"></i> Ambika Kirana <span>Store</span></a>
             
+            {% if not user.is_staff %}
             <form class="search-bar" method="GET" action="{% url 'all_products' %}">
                 <input type="text" name="q" placeholder="Search rice, oils, flour, snacks, staples..." value="{{ request.GET.q }}">
                 <button type="submit"><i class="fas fa-search"></i></button>
             </form>
+            {% endif %}
             
             <ul class="nav-links">
                 {% if user.is_authenticated %}
                     {% if user.is_staff %}
-                        <li><a href="{% url 'owner_dashboard' %}" class="owner-btn"><i class="fas fa-store"></i> Dashboard</a></li>
+                        <!-- Owner Navigation -->
+                        <li><a href="{% url 'owner_dashboard' %}" class="owner-btn"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
                         <li><a href="{% url 'manage_products' %}"><i class="fas fa-boxes"></i> Products</a></li>
+                        <li><a href="{% url 'owner_orders' %}"><i class="fas fa-list-alt"></i> Orders</a></li>
+                        <li><a href="{% url 'profile' %}"><i class="fas fa-user-cog"></i> Profile</a></li>
+                        <li><a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                    {% else %}
+                        <!-- Customer Navigation -->
+                        <li><a href="{% url 'all_products' %}"><i class="fas fa-shopping-bag"></i> Products</a></li>
+                        <li><a href="{% url 'profile' %}"><i class="fas fa-user"></i> Profile</a></li>
+                        <li><a href="{% url 'cart' %}" class="cart-link" id="nav-cart-link"><i class="fas fa-shopping-cart"></i> Cart{% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}</a></li>
+                        <li><a href="{% url 'order_history' %}"><i class="fas fa-receipt"></i> My Orders</a></li>
+                        <li><a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
                     {% endif %}
-                    <li><a href="{% url 'profile' %}"><i class="fas fa-user"></i> Profile</a></li>
-                    <li><a href="{% url 'cart' %}" class="cart-link" id="nav-cart-link"><i class="fas fa-shopping-cart"></i> Cart{% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}</a></li>
-                    <li><a href="{% url 'order_history' %}"><i class="fas fa-receipt"></i> Orders</a></li>
-                    <li><a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
                 {% else %}
+                    <!-- Anonymous Navigation -->
+                    <li><a href="{% url 'all_products' %}"><i class="fas fa-shopping-bag"></i> Products</a></li>
                     <li><a href="{% url 'login' %}" class="login-btn"><i class="fas fa-sign-in-alt"></i> Login</a></li>
                     <li><a href="{% url 'signup' %}"><i class="fas fa-user-plus"></i> Sign Up</a></li>
                 {% endif %}
@@ -80,9 +95,15 @@
             </div>
             <div class="footer-col">
                 <h4>Shop</h4>
-                <a href="{% url 'all_products' %}">All Products</a>
-                <a href="{% url 'home' %}">Featured Items</a>
-                <a href="{% url 'cart' %}">My Cart</a>
+                {% if user.is_authenticated and user.is_staff %}
+                    <a href="{% url 'manage_products' %}">Manage Products</a>
+                    <a href="{% url 'owner_orders' %}">All Orders</a>
+                    <a href="{% url 'add_product' %}">Add Product</a>
+                {% else %}
+                    <a href="{% url 'all_products' %}">All Products</a>
+                    <a href="{% url 'home' %}">Featured Items</a>
+                    <a href="{% url 'cart' %}">My Cart</a>
+                {% endif %}
             </div>
             <div class="footer-col">
                 <h4>Account</h4>

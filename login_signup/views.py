@@ -37,6 +37,8 @@ def login_view(request):
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
+            if user.is_staff:
+                return redirect('owner_dashboard')
             if next_url and next_url.startswith('/'):
                 return redirect(next_url)
             return redirect('home')

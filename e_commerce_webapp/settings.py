@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'login_signup',
     'products',
     'home_page',
+    'cart',
 ]
 
 MIDDLEWARE = [
@@ -67,7 +68,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'products.context_processors.categories',
-                'products.context_processors.cart_count',
+                'cart.context_processors.cart_count',
             ],
         },
     },
