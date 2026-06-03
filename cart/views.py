@@ -5,7 +5,8 @@ from django.contrib import messages
 from django.contrib.auth.models import User
 from django.urls import reverse
 from django.core.paginator import Paginator
-from .models import Cart, CartItem, Order, OrderItem
+from .models import Cart, CartItem, Order, OrderItem, ReturnRequest
+from .notifications import notify_order_placed, notify_order_status, notify_return_updated
 
 
 def finalize_order(order):
@@ -176,7 +177,7 @@ def checkout(request):
 
 @login_required(login_url='login')
 def payment(request):
-    import random, string
+    from django.conf import settings as conf
     order_id = request.POST.get('order_id') or request.GET.get('order_id')
     if not order_id:
         messages.error(request, 'Payment session not found.')
@@ -186,27 +187,56 @@ def payment(request):
     if order.payment_method == 'cod':
         return redirect('order_success', order_id=order.id)
 
-    if request.method == 'POST':
-        payment_method = request.POST.get('payment_method', order.payment_method)
-        transaction_id = request.POST.get('gateway_transaction_id', '').strip()
-        if not transaction_id:
-            transaction_id = ''.join(random.choices(string.ascii_uppercase + string.digits, k=12))
+    # ── Razorpay callback (POST after successful payment) ────────────
+    if request.method == 'POST' and request.POST.get('razorpay_payment_id'):
+        import razorpay
+        payment_id = request.POST.get('razorpay_payment_id', '')
+        rz_order_id = request.POST.get('razorpay_order_id', '')
+        signature = request.POST.get('razorpay_signature', '')
+        client = razorpay.Client(auth=(conf.RAZORPAY_KEY_ID, conf.RAZORPAY_KEY_SECRET))
+        try:
+            client.utility.verify_payment_signature({
+                'razorpay_order_id': rz_order_id,
+                'razorpay_payment_id': payment_id,
+                'razorpay_signature': signature,
+            })
+            order.payment_status = 'completed'
+            order.transaction_id = payment_id
+            order.save(update_fields=['payment_status', 'transaction_id', 'updated_at'])
+            finalize_order(order)
+            messages.success(request, f'Payment successful for Order #{order.id}!')
+            return redirect('order_success', order_id=order.id)
+        except Exception:
+            messages.error(request, 'Payment verification failed. Please try again or contact support.')
+            return redirect(f"{reverse('payment')}?order_id={order.id}")
 
-        order.payment_method = payment_method
-        order.payment_status = 'completed'
-        order.transaction_id = transaction_id
-        order.save(update_fields=['payment_method', 'payment_status', 'transaction_id', 'updated_at'])
+    # ── GET: create a Razorpay order and render payment page ─────────
+    razorpay_order_id = None
+    amount_paise = int(order.total_price * 100)
+    if conf.RAZORPAY_KEY_ID and conf.RAZORPAY_KEY_SECRET:
+        import razorpay
+        client = razorpay.Client(auth=(conf.RAZORPAY_KEY_ID, conf.RAZORPAY_KEY_SECRET))
+        rz_order = client.order.create({
+            'amount': amount_paise,
+            'currency': 'INR',
+            'receipt': f'order_{order.id}',
+            'payment_capture': 1,
+        })
+        razorpay_order_id = rz_order['id']
 
-        finalize_order(order)
-        messages.success(request, f'Payment successful for order #{order.id}.')
-        return redirect('order_success', order_id=order.id)
-
-    return render(request, 'products/payment.html', {'order': order})
+    context = {
+        'order': order,
+        'razorpay_order_id': razorpay_order_id,
+        'razorpay_key_id': conf.RAZORPAY_KEY_ID,
+        'amount_paise': amount_paise,
+    }
+    return render(request, 'products/payment.html', context)
 
 
 @login_required(login_url='login')
 def order_success(request, order_id):
     order = get_object_or_404(Order, id=order_id, user=request.user)
+    notify_order_placed(order)
     return render(request, 'products/order_success.html', {'order': order})
 
 
@@ -232,6 +262,59 @@ def order_detail(request, order_id):
             messages.success(request, f'Order #{order.id} has been cancelled.')
             return redirect('order_history')
     return render(request, 'products/order_detail.html', {'order': order})
+
+
+@login_required(login_url='login')
+def request_return(request, order_id):
+    order = get_object_or_404(Order, id=order_id, user=request.user)
+    if order.status != 'delivered':
+        messages.error(request, 'Return requests can only be made for delivered orders.')
+        return redirect('order_detail', order_id=order_id)
+    if hasattr(order, 'return_request'):
+        messages.info(request, 'A return request already exists for this order.')
+        return redirect('order_detail', order_id=order_id)
+    if request.method == 'POST':
+        reason = request.POST.get('reason', '').strip()
+        if not reason:
+            messages.error(request, 'Please provide a reason for the return.')
+        else:
+            ReturnRequest.objects.create(order=order, reason=reason)
+            messages.success(request, 'Return request submitted. We will review it shortly.')
+            return redirect('order_detail', order_id=order_id)
+    return render(request, 'products/return_request.html', {'order': order})
+
+
+@login_required(login_url='login')
+def my_returns(request):
+    returns = ReturnRequest.objects.filter(order__user=request.user).order_by('-created_at')
+    return render(request, 'products/my_returns.html', {'returns': returns})
+
+
+@login_required(login_url='login')
+def owner_returns(request):
+    if not request.user.is_staff:
+        messages.error(request, 'Access denied.')
+        return redirect('home')
+    returns = ReturnRequest.objects.all().order_by('-created_at')
+    return render(request, 'products/owner_returns.html', {'returns': returns})
+
+
+@login_required(login_url='login')
+def update_return(request, return_id):
+    if not request.user.is_staff:
+        messages.error(request, 'Access denied.')
+        return redirect('home')
+    return_req = get_object_or_404(ReturnRequest, id=return_id)
+    if request.method == 'POST':
+        status = request.POST.get('status', '')
+        owner_note = request.POST.get('owner_note', '').strip()
+        if status in ('pending', 'approved', 'rejected'):
+            return_req.status = status
+            return_req.owner_note = owner_note
+            return_req.save()
+            messages.success(request, f'Return request #{return_req.id} updated.')
+            notify_return_updated(return_req)
+    return redirect('owner_returns')
 
 
 @login_required(login_url='login')
@@ -312,6 +395,7 @@ def update_order_status(request, order_id):
                 order.approved_at = timezone.now()
             order.save()
             messages.success(request, f'Order #{order.id} status updated to "{order.get_status_display()}".')
+            notify_order_status(order, owner_note)
         else:
             messages.error(request, 'Invalid status.')
 

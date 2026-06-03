@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - SECRET_KEY=django-insecure-change-me-in-production
+      - DEBUG=0
+      - ALLOWED_HOSTS=localhost,127.0.0.1
+      - RAZORPAY_KEY_ID=rzp_test_your_key_id_here
+      - RAZORPAY_KEY_SECRET=your_key_secret_here
+    volumes:
+      # Persist SQLite database and media uploads outside the container
+      - ./db.sqlite3:/app/db.sqlite3
+      - ./media:/app/media
+    restart: unless-stopped

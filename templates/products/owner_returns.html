@@ -1,0 +1,79 @@
+{% extends 'products/base.html' %}
+{% block title %}Return Requests - Owner{% endblock %}
+{% block cat_nav %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-undo-alt"></i> Return <span>Requests</span></h1>
+</div>
+{% if returns %}
+<div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden;">
+  <table style="width:100%;border-collapse:collapse;">
+    <thead>
+      <tr style="background:#f9fafb;font-size:.83rem;text-transform:uppercase;letter-spacing:.3px;">
+        <th style="padding:.9rem 1.2rem;text-align:left;font-weight:800;color:#555;">#</th>
+        <th style="padding:.9rem 1.2rem;text-align:left;font-weight:800;color:#555;">Customer</th>
+        <th style="padding:.9rem 1.2rem;text-align:left;font-weight:800;color:#555;">Reason</th>
+        <th style="padding:.9rem 1.2rem;text-align:left;font-weight:800;color:#555;">Status</th>
+        <th style="padding:.9rem 1.2rem;text-align:left;font-weight:800;color:#555;">Date</th>
+        <th style="padding:.9rem 1.2rem;text-align:left;font-weight:800;color:#555;">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in returns %}
+      <tr style="border-top:1px solid #f0f0f0;">
+        <td style="padding:.9rem 1.2rem;"><a href="{% url 'order_detail' r.order.id %}" style="color:#1a6b3a;font-weight:700;">#{{ r.order.id }}</a></td>
+        <td style="padding:.9rem 1.2rem;font-weight:700;font-size:.88rem;">{{ r.order.user.username }}</td>
+        <td style="padding:.9rem 1.2rem;font-size:.88rem;color:#555;max-width:240px;">{{ r.reason|truncatechars:60 }}</td>
+        <td style="padding:.9rem 1.2rem;">
+          {% if r.status == 'pending' %}<span class="badge badge-yellow">Pending</span>
+          {% elif r.status == 'approved' %}<span class="badge badge-green">Approved</span>
+          {% else %}<span class="badge badge-red">Rejected</span>{% endif %}
+        </td>
+        <td style="padding:.9rem 1.2rem;font-size:.85rem;color:#888;">{{ r.created_at|date:"d M Y" }}</td>
+        <td style="padding:.9rem 1.2rem;">
+          <button onclick="document.getElementById('modal-{{ r.id }}').style.display='flex'" class="btn" style="padding:.4rem .9rem;font-size:.8rem;">
+            <i class="fas fa-edit"></i> Update
+          </button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Modals -->
+{% for r in returns %}
+<div id="modal-{{ r.id }}" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:14px;padding:2rem;width:100%;max-width:460px;margin:1rem;">
+    <h3 style="margin-bottom:1rem;font-size:1rem;">Update Return Request #{{ r.id }}</h3>
+    <p style="font-size:.85rem;color:#555;margin-bottom:1rem;"><strong>Reason:</strong> {{ r.reason }}</p>
+    <form method="POST" action="{% url 'update_return' r.id %}">
+      {% csrf_token %}
+      <div style="margin-bottom:1rem;">
+        <label style="font-size:.83rem;font-weight:800;display:block;margin-bottom:.4rem;">Status</label>
+        <select name="status" style="width:100%;padding:.7rem;border:2px solid #e0e0e0;border-radius:8px;font-family:inherit;">
+          <option value="pending" {% if r.status == 'pending' %}selected{% endif %}>Pending</option>
+          <option value="approved" {% if r.status == 'approved' %}selected{% endif %}>Approved</option>
+          <option value="rejected" {% if r.status == 'rejected' %}selected{% endif %}>Rejected</option>
+        </select>
+      </div>
+      <div style="margin-bottom:1.2rem;">
+        <label style="font-size:.83rem;font-weight:800;display:block;margin-bottom:.4rem;">Note to Customer</label>
+        <textarea name="owner_note" rows="3" style="width:100%;padding:.7rem;border:2px solid #e0e0e0;border-radius:8px;font-family:inherit;font-size:.88rem;">{{ r.owner_note }}</textarea>
+      </div>
+      <div style="display:flex;gap:.8rem;">
+        <button type="button" onclick="document.getElementById('modal-{{ r.id }}').style.display='none'" class="btn btn-outline">Cancel</button>
+        <button type="submit" class="btn" style="flex:1;justify-content:center;">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div style="text-align:center;padding:3rem;color:#aaa;">
+  <i class="fas fa-undo-alt" style="font-size:3rem;margin-bottom:1rem;display:block;"></i>
+  <p>No return requests yet.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'products/base.html' %}
+{% block title %}My Returns - Ambika Kirana Store{% endblock %}
+{% block cat_nav %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="fas fa-undo-alt"></i> My <span>Returns</span></h1>
+</div>
+{% if returns %}
+<div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden;">
+  <table style="width:100%;border-collapse:collapse;">
+    <thead>
+      <tr style="background:#f9fafb;font-size:.83rem;text-transform:uppercase;letter-spacing:.3px;">
+        <th style="padding:.9rem 1.2rem;text-align:left;font-weight:800;color:#555;">Order</th>
+        <th style="padding:.9rem 1.2rem;text-align:left;font-weight:800;color:#555;">Reason</th>
+        <th style="padding:.9rem 1.2rem;text-align:left;font-weight:800;color:#555;">Status</th>
+        <th style="padding:.9rem 1.2rem;text-align:left;font-weight:800;color:#555;">Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in returns %}
+      <tr style="border-top:1px solid #f0f0f0;">
+        <td style="padding:.9rem 1.2rem;"><a href="{% url 'order_detail' r.order.id %}" style="color:#1a6b3a;font-weight:700;">#{{ r.order.id }}</a></td>
+        <td style="padding:.9rem 1.2rem;font-size:.88rem;color:#555;max-width:280px;">{{ r.reason|truncatechars:80 }}</td>
+        <td style="padding:.9rem 1.2rem;">
+          {% if r.status == 'pending' %}<span class="badge badge-yellow">Pending</span>
+          {% elif r.status == 'approved' %}<span class="badge badge-green">Approved</span>
+          {% else %}<span class="badge badge-red">Rejected</span>{% endif %}
+        </td>
+        <td style="padding:.9rem 1.2rem;font-size:.85rem;color:#888;">{{ r.created_at|date:"d M Y" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div style="text-align:center;padding:3rem;color:#aaa;">
+  <i class="fas fa-undo-alt" style="font-size:3rem;margin-bottom:1rem;display:block;"></i>
+  <p>No return requests yet.</p>
+  <a href="{% url 'order_history' %}" class="btn btn-outline" style="margin-top:1rem;">View My Orders</a>
+</div>
+{% endif %}
+{% endblock %}

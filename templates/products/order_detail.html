@@ -72,6 +72,26 @@
       </form>
     </div>
     {% endif %}
+    {% if order.status == 'delivered' %}
+      {% if order.return_request %}
+      <div class="od-box" style="border-left:4px solid #f39c12;">
+        <h2><i class="fas fa-undo-alt"></i> Return Request</h2>
+        <p style="font-size:.88rem;color:#555;margin-bottom:.5rem;">Status:
+          {% if order.return_request.status == 'pending' %}<span class="badge badge-yellow">Pending Review</span>
+          {% elif order.return_request.status == 'approved' %}<span class="badge badge-green">Approved</span>
+          {% else %}<span class="badge badge-red">Rejected</span>{% endif %}
+        </p>
+        <p style="font-size:.85rem;color:#888;">Reason: {{ order.return_request.reason }}</p>
+        {% if order.return_request.owner_note %}<p style="font-size:.85rem;color:#555;"><strong>Store Note:</strong> {{ order.return_request.owner_note }}</p>{% endif %}
+      </div>
+      {% else %}
+      <div class="od-box">
+        <h2><i class="fas fa-undo-alt"></i> Request Return</h2>
+        <p style="color:#888;font-size:.88rem;margin-bottom:1rem;">Not satisfied? You can request a return for this delivered order.</p>
+        <a href="{% url 'request_return' order.id %}" class="btn btn-outline"><i class="fas fa-undo-alt"></i> Request Return</a>
+      </div>
+      {% endif %}
+    {% endif %}
   </div>
   <div>
     <div class="od-box">

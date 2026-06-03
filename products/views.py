@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.paginator import Paginator
@@ -41,6 +42,21 @@ def download_image_from_url(image_url, fallback_name):
         return None, 'Unable to download image from URL. Please check the link.'
 
 
+
+
+def search_autocomplete(request):
+    query = request.GET.get('q', '').strip()
+    if len(query) < 2:
+        return JsonResponse({'results': []})
+    products = (
+        Product.objects.filter(name__icontains=query, is_available=True)
+        .values('id', 'name', 'price', 'unit')[:8]
+    )
+    results = [
+        {'id': p['id'], 'name': p['name'], 'price': str(p['price']), 'unit': p['unit']}
+        for p in products
+    ]
+    return JsonResponse({'results': results})
 
 
 def products_by_category(request, category_id):

@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+*.pyd
+*.pyo
+*.egg-info/
+
+# Version control
+.git/
+.gitignore
+
+# Local dev
+db.sqlite3
+media/
+.env
+
+# Docker files (don't recurse)
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
